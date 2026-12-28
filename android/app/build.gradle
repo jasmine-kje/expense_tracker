@@ -16,12 +16,6 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // 두 판은 같은 앱이라 서로 덮어 설치해도 기록이 유지된다
-    flavorDimensions = ["read"]
-    productFlavors {
-        basic { dimension "read" } // 문자 공유·붙여넣기만. 민감한 권한 없음
-        auto { dimension "read" } // 문자와 알림 자동 읽기
-    }
     signingConfigs {
         // 개인 테스트용 서명. 늘 같은 키로 서명해야 새 버전을 덮어 설치할 수 있다. 스토어 출시에는 쓰지 않는다.
         debug {

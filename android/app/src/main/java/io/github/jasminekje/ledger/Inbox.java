@@ -46,6 +46,15 @@ final class Inbox {
         }
     }
 
+    /** 사용자가 앱 설정에서 켰는지. 기본은 꺼짐. */
+    static boolean isOn(Context c, String kind) {
+        return c.getSharedPreferences("read", Context.MODE_PRIVATE).getBoolean(kind, false);
+    }
+
+    static void setOn(Context c, String kind, boolean on) {
+        c.getSharedPreferences("read", Context.MODE_PRIVATE).edit().putBoolean(kind, on).commit();
+    }
+
     static boolean isPayment(String source, String text) {
         if (NOT_PAY.matcher(text).find() || !AMOUNT.matcher(text).find()) return false;
         return PAY.equals(source) || WORD.matcher(text).find();

@@ -26,7 +26,7 @@ public class PayListener extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         String source = sourceOf(sbn.getPackageName());
-        if (source == null) return;
+        if (source == null || !Inbox.isOn(this, "noti")) return;
         Notification n = sbn.getNotification();
         if (n == null || n.extras == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         Bundle x = n.extras;

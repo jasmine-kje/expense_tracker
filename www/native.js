@@ -109,7 +109,8 @@
       Ledger?.addListener('inbox', cb);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) cb(); });
     },
-    status: Ledger ? () => Ledger.status() : async () => ({ sms: false, noti: false }),
+    status: Ledger ? () => Ledger.status() : async () => ({ sms: false, noti: false, allowed: {} }),
+    setRead: Ledger ? (kind, on) => Ledger.setRead({ kind, on }) : none,
     requestSms: Ledger ? () => Ledger.requestSms() : none,
     openNotificationAccess: Ledger ? () => Ledger.openNotificationAccess() : none,
     openAppInfo: Ledger ? () => Ledger.openAppInfo() : none,

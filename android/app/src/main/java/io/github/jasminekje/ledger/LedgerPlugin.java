@@ -2,10 +2,12 @@ package io.github.jasminekje.ledger;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.util.AtomicFile;
@@ -112,12 +114,35 @@ public class LedgerPlugin extends Plugin {
         call.resolve(status());
     }
 
+    private boolean granted(String kind) {
+        if ("sms".equals(kind)) return getPermissionState("sms") == PermissionState.GRANTED;
+        return NotificationManagerCompat.getEnabledListenerPackages(getContext()).contains(getContext().getPackageName());
+    }
+
+    /** 스위치를 켰고 권한도 실제로 있을 때만 켜짐이다. 권한이 사라졌으면 스위치도 끈다. */
     private JSObject status() {
         JSObject out = new JSObject();
-        out.put("can", getContext().getResources().getBoolean(R.bool.auto_read));
-        out.put("sms", getPermissionState("sms") == PermissionState.GRANTED);
-        out.put("noti", NotificationManagerCompat.getEnabledListenerPackages(getContext()).contains(getContext().getPackageName()));
+        JSObject allowed = new JSObject();
+        for (String kind : new String[] { "sms", "noti" }) {
+            boolean ok = granted(kind);
+            if (!ok && Inbox.isOn(getContext(), kind)) Inbox.setOn(getContext(), kind, false);
+            allowed.put(kind, ok);
+            out.put(kind, ok && Inbox.isOn(getContext(), kind));
+        }
+        out.put("allowed", allowed);
         return out;
+    }
+
+    /** 권한이 없으면 켜지 않는다. */
+    @PluginMethod
+    public void setRead(PluginCall call) {
+        String kind = call.getString("kind", "");
+        if (!"sms".equals(kind) && !"noti".equals(kind)) {
+            call.reject("unknown kind");
+            return;
+        }
+        Inbox.setOn(getContext(), kind, Boolean.TRUE.equals(call.getBoolean("on", false)) && granted(kind));
+        call.resolve(status());
     }
 
     @PluginMethod
@@ -136,6 +161,21 @@ public class LedgerPlugin extends Plugin {
 
     @PluginMethod
     public void openNotificationAccess(PluginCall call) {
+        // 안드로이드 11부터는 이 앱의 알림 접근 화면을 바로 연다
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
+                detail.putExtra(
+                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                    new ComponentName(getContext(), PayListener.class).flattenToString()
+                );
+                getActivity().startActivity(detail);
+                call.resolve();
+                return;
+            } catch (RuntimeException e) {
+                // 이 화면이 없는 폰은 전체 목록을 연다
+            }
+        }
         open(call, new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
     }
 

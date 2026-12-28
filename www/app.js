@@ -290,10 +290,19 @@ $('pend').onclick=async()=>{await pendLoad();if(!pendL.length||!db||!catsOK)retu
 const pendDrop=async ids=>{await N.ack(ids);await pendLoad()};
 $('smL').onclick=async ev=>{const id=ev.target.dataset?.x;if(!id)return;try{await pendDrop([id])}catch{return}smR=smR.filter(e=>e.pid!==id);smR.length?smDraw(0):$('sm').close()};
 N.onInbox(()=>{pendLoad();stAuto()});pendLoad();
-async function stAuto(){const s=await N.status().catch(()=>({}));$('aAuto').hidden=!s.can;for(const[i,k]of[['aSms','sms'],['aNoti','noti']]){const b=$(i).lastElementChild;b.textContent=s[k]?'켜짐':'켜기';b.className=s[k]?'on':''}}
+const RD={sms:['aSms','카드 문자'],noti:['aNoti','알림']};
+// 켜는 중(want)이면 권한 화면에서 돌아왔을 때 실제로 허용됐는지 보고 켠다
+const want=v=>{try{if(v===undefined){const w=JSON.parse(localStorage.getItem('want'));return w&&Date.now()-w.t<6e5?w.k:null}v?localStorage.setItem('want',JSON.stringify({k:v,t:Date.now()})):localStorage.removeItem('want')}catch{return null}};
+async function stAuto(){let s=await N.status().catch(()=>null);if(!s)return;$('aAuto').hidden=!N.onPhone;const k=want();
+  if(k&&!document.hidden){if(s.allowed[k]){want(null);s=await N.setRead(k,true);if(s[k])toast(RD[k][1]+' 읽기를 켰어요')}}
+  for(const x in RD){const b=$(RD[x][0]);b.setAttribute('aria-checked',!!s[x]);b.querySelector('small').textContent=s[x]?'켜짐':s.allowed[x]?'꺼짐':'꺼짐 · 권한 필요'}}
+async function turn(k){const s=await N.status();
+  if(s[k]){want(null);await N.setRead(k,false);toast(RD[k][1]+' 읽기를 껐어요. 권한은 폰 설정에서 따로 뺄 수 있어요.');return stAuto()}
+  want(k);if(s.allowed[k])return stAuto();
+  if(k==='sms'){const x=await N.requestSms();if(!x.allowed.sms){toast('폰 설정에서 권한 → SMS → 허용을 눌러주세요.');await N.openAppInfo()}return stAuto()}
+  await N.openNotificationAccess()}
 $('stA').hidden=!N.onPhone;
-$('aSms').onclick=async()=>{const s=await N.status();if(s.sms)return N.openAppInfo();const x=await N.requestSms();if(!x.sms)N.openAppInfo();stAuto()};
-$('aNoti').onclick=()=>N.openNotificationAccess();$('aInfo').onclick=()=>N.openAppInfo();
+$('aSms').onclick=()=>turn('sms').catch(()=>{});$('aNoti').onclick=()=>turn('noti').catch(()=>{});$('aInfo').onclick=()=>N.openAppInfo();
 // 화면(WebView)이 뒤로 가기로 창을 이미 닫았으면 한 번 더 처리하지 않는다
 let shut=0;document.addEventListener('close',()=>shut=Date.now(),true);
 window.ledgerBack=()=>{if(Date.now()-shut<500)return true;const o=[...document.querySelectorAll('dialog[open]')].pop();if(o){o.close();return true}if(tab!=='cal'){goTab('cal');return true}return false};
