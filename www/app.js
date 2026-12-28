@@ -89,9 +89,9 @@ function draw(){
   $('left').innerHTML=B?`<span class="mood"><i>${mo[0]}</i>${mo[1]}</span><b class="${tot>B?'o':''}">${tot>B?'예산 '+won(tot-B)+' 초과':won(B-tot)+' 남음'}</b><span>예산 ${won(B)}</span>`:budOK&&tab!=='bud'?`<span>${esc(scope||'이 달')} 예산이 없어요</span><button type="button" id="toBud">예산 정하기</button>`:'';
   $('gauge').hidden=!B;$('gauge').className=tot>B?'over':'';$('gauge').firstElementChild.style.width=(B?Math.min(100,tot/B*100):0)+'%';
   $('flow').textContent=`소득 ${won(inc)} · 지출 ${won(out)} · 남은 돈 ${inc<out?'-':''}${won(Math.abs(inc-out))}`;
-  for(const t of['cal','list','pie','bud','inc'])$('t-'+t).hidden=t!==tab;
+  for(const t of['cal','list','pie','bud','inc','set'])$('t-'+t).hidden=t!==tab;
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('drops').hidden=$('add').hidden=tab==='bud'||tab==='inc';$('fs').hidden=tab==='pie';$('add').textContent=KN+' 입력';
+  document.querySelector('header').hidden=tab==='set';$('drops').hidden=$('add').hidden=['bud','inc','set'].includes(tab);$('fs').hidden=tab==='pie';$('add').textContent=KN+' 입력';
   // 달력
   const by={};v.forEach(e=>(by[e.d]||=[]).push(e));
   const lead=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),S=curDay();
@@ -176,7 +176,7 @@ $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('now').onclick=
 function goTab(t){
   if(t===tab)return;if(t==='pie')fs='';document.activeElement?.blur();const side=x=>x==='bud'||x==='inc';
   if(side(t)){keep||=[fk,fc,fs];fk=t==='inc'?'in':'out';fc=fs=''}else if(keep){[fk,fc,fs]=keep;if(t==='pie')fs='';keep=null;if(fc!=='?'&&!cat(fc))fc=fs=''}
-  tab=t;draw();document.querySelector('main').scrollTop=0;
+  tab=t;draw();if(t==='set')setOpen();document.querySelector('main').scrollTop=0;
 }
 $('fk').onchange=e=>{fk=e.target.value;fc=fs='';draw()};
 $('fc').onchange=e=>{fc=e.target.value;fs='';draw()};
@@ -211,7 +211,7 @@ $('eN').onclick=()=>$('ed').close();$('ed').onclose=()=>draft=null;
 $('edF').onsubmit=async ev=>{ev.preventDefault();const old=draft.id?items.find(x=>x.id===draft.id)||{...draft}:null,a=amount($('eA').value.trim())?.v;
   const more=ev.submitter?.id==='eG',bad=!cat(draft.c)?'큰 카테고리를 골라주세요.':!(a>0&&a<1e12)?'금액을 확인해주세요.':!$('eD').value?'날짜를 골라주세요.':'';$('eErr').textContent=bad;$('eErr').hidden=!bad;if(bad)return;
   const e={...draft,m:$('eM').value.trim(),a,d:$('eD').value};
-  try{const rep=!$('eRl').hidden&&$('eR').checked;await put(e,old);teach(e);if(rep)await toRule(e);if(more){draft={id:'',d:e.d,a:0,m:'',c:e.c,s:e.s,k:e.k,auto:false};$('eM').value=$('eA').value='';$('eR').checked=false;edChips();$('eM').focus()}else $('ed').close();if(tab!=='bud'&&tab!=='inc'&&fk!==(isIn(e)?'in':'out')){fk=isIn(e)?'in':'out';fc=fs=''}go(e.d.slice(0,7),e.d);toast(rep?'이제 매달 자동으로 들어가요':'저장했어요')}
+  try{const rep=!$('eRl').hidden&&$('eR').checked;await put(e,old);teach(e);if(rep)await toRule(e);if(more){draft={id:'',d:e.d,a:0,m:'',c:e.c,s:e.s,k:e.k,auto:false};$('eM').value=$('eA').value='';$('eR').checked=false;edChips();$('eM').focus()}else $('ed').close();if(!['bud','inc','set'].includes(tab)&&fk!==(isIn(e)?'in':'out')){fk=isIn(e)?'in':'out';fc=fs=''}go(e.d.slice(0,7),e.d);toast(rep?'이제 매달 자동으로 들어가요':'저장했어요')}
   catch(x){$('eErr').textContent=why(x);$('eErr').hidden=false}};
 $('eX').onclick=async()=>{const e={...(items.find(x=>x.id===draft.id)||draft)};
   try{await drop(e);$('ed').close();toast('삭제했어요',()=>put(e).catch(x=>toast(why(x))))}
@@ -228,12 +228,11 @@ function applyPref(v){const has=(L,x,d)=>L.some(y=>y[0]===x)?x:d;
   const cs=getComputedStyle(R).colorScheme;LedgerNative.bars(cs==='dark'||(cs!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches));
   $('stZ').innerHTML=b('z',ZS,pref.z);$('stF').innerHTML=b('font',FS,pref.font);$('stC').innerHTML=b('tone',CS,pref.tone);$('stM').innerHTML=b('mode',[['light','화이트'],['dark','다크'],['auto','기기 설정대로']],pref.mode)}
 let p0=null;try{p0=JSON.parse(localStorage.getItem('pref'))}catch{}applyPref(p0);
-$('openSet').onclick=()=>{$('meS').textContent=ready?`${+ym.slice(5)}월에 ${items.length}건 기록했어요`:'';$('st').showModal();stAuto();gDraw()};$('stN').onclick=()=>$('st').close();
+function setOpen(){$('meS').textContent=ready?`${+ym.slice(5)}월에 ${items.length}건 기록했어요`:'';stAuto();gDraw()}
 function savePref(){const v={...pref};try{localStorage.setItem('pref',JSON.stringify(v))}catch{}if(db)chain=chain.then(()=>db.doc(`data/users/${uid}/prefs`).set(v)).catch(()=>{})}
 for(const i of['stZ','stM','stF','stC','stP'])$(i).onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;applyPref({...pref,[k]:k==='z'?+b.dataset.v:b.dataset.v});draw();
   document.querySelector(`#${i} [aria-pressed=true]`).focus();savePref()};
 $('pN').oninput=e=>{pref.nick=e.target.value.trim().slice(0,12);$('meN').textContent=pref.nick?pref.nick+'님의 가계부':'나의 가계부'};$('pN').onchange=savePref;
-$('stG').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;$('st').close();g==='cats'?$('openCats').click():goTab(g)};
 
 // 월별 예산
 const bIn=(c,s)=>{const x=s||c,sp=items.filter(e=>!isIn(e)&&e.c===c.id&&(!s||e.s===s.id)).reduce((a,e)=>a+e.a,0);return`<label class="be ${s?'s':'b'}"><span>${esc(lb(x))}${sp?`<small> 쓴 돈 ${won(sp)}</small>`:''}</span><input id="b-${esc(x.id)}" data-b="${esc(x.id)}" value="${bc[x.id]?bc[x.id].toLocaleString('ko-KR'):''}" placeholder="0"${budOK&&catsOK?'':' disabled'}></label>`};
@@ -315,7 +314,7 @@ async function importCsv(text){
     w.push([`${base}m-${d.slice(0,7)}/items/${crypto.randomUUID()}`,e]);n++}
   if(add)w.push([base+'settings',{v:2,cats:next}]);if(w.length)await N.putAll(w);return{n,dup,bad};
 }
-const pick=(b,f,fn)=>{$(b).onclick=()=>$(f).click();$(f).onchange=async()=>{const x=$(f).files[0];$(f).value='';if(!x||!db)return;$('st').close();fn(await x.text())}};
+const pick=(b,f,fn)=>{$(b).onclick=()=>$(f).click();$(f).onchange=async()=>{const x=$(f).files[0];$(f).value='';if(!x||!db)return;fn(await x.text())}};
 pick('inCsv','fCsv',async t=>{try{const x=await importCsv(t);toast(`${x.n}건을 가져왔어요.${x.dup?` 이미 있는 ${x.dup}건은 건너뛰었어요.`:''}${x.bad?` 읽지 못한 ${x.bad}건은 뺐어요.`:''}`)}catch(e){toast(e.message==='형식'?'가계부에서 저장한 CSV 파일이 아니에요.':'가져오지 못했어요. 기록은 그대로예요.')}});
 pick('inAll','fAll',async t=>{try{const go=await N.restore(t);swap(go,'백업의 기록으로 바꿀까요? 지금 폰에 있는 기록은 사라져요.')}catch{toast('전체 백업 파일이 아니에요.')}});
 // 구글 드라이브: 안드로이드 파일 선택 화면으로 드라이브 안의 파일 하나를 골라 쓴다 (앱에 인터넷 권한이 없어도 된다)
@@ -324,15 +323,15 @@ const when=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}�
 async function gDraw(){G=await N.drive.status().catch(()=>({linked:false}));
   $('gS').textContent=G.linked?`‘${G.name}’에 연결됨 · `+(G.at?when(G.at)+' 백업':'아직 백업 전')+(G.failed?' · 마지막 자동 백업에 실패했어요. ‘지금 백업’을 눌러주세요.':''):'아직 연결하지 않았어요.';
   $('gNew').hidden=G.linked;$('gNow').hidden=$('gOff').hidden=$('gAl').hidden=!G.linked;$('gA').checked=!!G.auto}
-const swap=(go,msg,keep)=>{$('st').close();toast(msg,()=>go().then(()=>keep?.()).then(()=>location.reload(),()=>toast('바꾸지 못했어요. 기록은 그대로예요.')),'바꾸기')};
+const swap=(go,msg,keep)=>{toast(msg,()=>go().then(()=>keep?.()).then(()=>location.reload(),()=>toast('바꾸지 못했어요. 기록은 그대로예요.')),'바꾸기')};
 $('gNew').onclick=async()=>{try{await N.drive.create('달력가계부_백업.json');toast2('드라이브에 백업했어요')}catch(e){if(e?.code!=='CANCELLED')toast2('백업하지 못했어요. 다시 해주세요.')}gDraw()};
 $('gNow').onclick=async()=>{try{await N.drive.save();toast2('백업했어요')}catch{toast2('백업하지 못했어요. 드라이브에서 파일이 지워졌는지 확인하고, 연결을 끊었다가 다시 만들어주세요.')}gDraw()};
 $('gGet').onclick=async()=>{let f;try{f=await N.drive.open()}catch(e){if(e?.code!=='CANCELLED')toast2('파일을 읽지 못했어요.');return}
   try{const go=await N.restore(f.data);swap(go,`‘${f.name}’의 기록으로 바꿀까요? 지금 폰에 있는 기록은 사라져요.`,()=>N.drive.keep(f.uri))}catch{toast2('가계부 백업 파일이 아니에요.')}};
 $('gOff').onclick=async()=>{await N.drive.unlink();toast2('연결을 끊었어요. 드라이브의 백업 파일은 그대로 있어요.');gDraw()};
 $('gA').onchange=e=>N.drive.auto(e.target.checked);
-function toast2(m){$('st').close();toast(m)}
-$('outAll').onclick=()=>N.backup('가계부_백업_'+today()+'.json').then(()=>{$('st').close();toast('백업 파일을 저장했어요')},()=>{});
+const toast2=m=>toast(m);
+$('outAll').onclick=()=>N.backup('가계부_백업_'+today()+'.json').then(()=>{toast('백업 파일을 저장했어요')},()=>{});
 
 $('toSms').onclick=()=>{smMode(false);$('ed').close();$('smX').value='';smR=[];smDraw(0);$('sm').showModal();$('smX').focus()};
 $('smQ').onclick=()=>$('sm').close();$('sm').addEventListener('close',()=>smN++);$('smX').oninput=smRead;
@@ -401,14 +400,14 @@ $('csv').onclick=async()=>{
 
 async function start(st){
   if(st?.ym){ym=st.ym;sel=st.sel;fk=st.fk||'out';cdk=st.cdk||fk;tab=st.tab||'cal';keep=st.keep||null;fc=st.fc;fs=st.fs;}
-  draw();
+  draw();if(tab==='set')setOpen();
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
   use('downloads')?.then?.(d=>{downloads=d;draw()});
   const[D,U]=await Promise.all([use('db'),use('user')]);uid=U?await U.id():null;
   if(!D||!uid){$('note').textContent=LedgerNative.failed()?'저장된 기록을 읽지 못했어요. 기록을 지키려고 입력을 막아두었어요. 앱을 완전히 닫았다가 다시 열어주세요.':'저장소를 열 수 없어요.';return}
   db=D;$('add').disabled=false;
   db.doc(`data/users/${uid}/settings`).onSnapshot(s=>{const x=s.data(),c=x?.cats;if(Array.isArray(c)&&c.length)cats=(x.v===2?c:[...DEF,...c.filter(y=>!OLD.test(y.id))]).map(y=>({...y,color:soft(y.color),inc:!!y.inc}));if(!s.metadata.fromCache)catsOK=true;draw()},()=>{});
-  db.doc(`data/users/${uid}/prefs`).onSnapshot(s=>{const v=s.data();if(v&&!s.metadata.hasPendingWrites&&!$('st').open){applyPref(v);try{localStorage.setItem('pref',JSON.stringify(pref))}catch{}draw()}},()=>{});
+  db.doc(`data/users/${uid}/prefs`).onSnapshot(s=>{const v=s.data();if(v&&!s.metadata.hasPendingWrites&&document.activeElement!==$('pN')&&['mode','z','font','tone','face','nick'].some(k=>v[k]!==undefined&&v[k]!==pref[k])){applyPref(v);try{localStorage.setItem('pref',JSON.stringify(pref))}catch{}draw()}},()=>{});
   db.doc(`data/users/${uid}/learn`).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;if(s.data()?.map)learn=Object.fromEntries(Object.entries(s.data().map).map(([k,x])=>[k,mig(x)]));if(!s.metadata.fromCache)learnOK=true;if(draft)oftenDraw()},()=>{});
   db.doc(`data/users/${uid}/recur`).onSnapshot(s=>{const L=s.data()?.list;rules=Array.isArray(L)?L.filter(x=>Array.isArray(x.v)&&x.from):[];if(!s.metadata.fromCache)recOK=true;build();draw()},()=>{});
   watch();
