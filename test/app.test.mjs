@@ -1,7 +1,7 @@
-// www/index.html에서 문자 해석 코드를 그대로 꺼내 시험한다
+// www/app.js에서 문자 해석 코드를 그대로 꺼내 시험한다
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const html = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../www/app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert(i >= 0 && j > i, a); return html.slice(i, j); };
 const src = cut("const COL=['", 'const won=') + cut('const okDate=', 'function amount(')
   + "let cats=DEF,learn={},fc='';const cat=id=>cats.find(c=>c.id===id);" + cut('function guess(', 'const vis=') + cut('const JUNK=', 'let smR=[]') + ';return{readSms,cat}';

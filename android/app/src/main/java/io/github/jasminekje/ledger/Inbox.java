@@ -50,7 +50,23 @@ final class Inbox {
         return PAY.equals(source) || WORD.matcher(text).find();
     }
 
+    /** 중복 확인용 글은 10분이 지나면 버린다. */
+    private static void forgetOld(Context c) {
+        try {
+            long now = System.currentTimeMillis();
+            JSONArray seen = read(c, "seen");
+            JSONArray recent = new JSONArray();
+            for (int i = 0; i < seen.length(); i++) {
+                if (Math.abs(now - seen.getJSONObject(i).getLong("at")) < SAME_MS) recent.put(seen.get(i));
+            }
+            if (recent.length() != seen.length()) prefs(c).edit().putString("seen", recent.toString()).commit();
+        } catch (JSONException e) {
+            prefs(c).edit().remove("seen").commit();
+        }
+    }
+
     static synchronized JSONArray list(Context c) {
+        forgetOld(c);
         return read(c, "items");
     }
 
@@ -62,15 +78,18 @@ final class Inbox {
                 // 같은 문자가 SMS와 메시지 앱 알림으로 두 번 들어오는 경우를 거른다
                 String norm = text.replaceAll("\\s|\\[Web발신\\]", "");
                 JSONArray seen = read(c, "seen");
+                JSONArray recent = new JSONArray();
                 for (int i = 0; i < seen.length(); i++) {
                     JSONObject s = seen.getJSONObject(i);
                     String o = s.getString("n");
-                    if (Math.abs(at - s.getLong("at")) < SAME_MS && (o.contains(norm) || norm.contains(o))) return;
+                    if (Math.abs(at - s.getLong("at")) >= SAME_MS) continue;
+                    recent.put(s);
+                    if ((o.contains(norm) || norm.contains(o))) return;
                 }
-                seen.put(new JSONObject().put("n", norm).put("at", at));
+                recent.put(new JSONObject().put("n", norm).put("at", at));
                 JSONArray items = read(c, "items");
                 items.put(new JSONObject().put("id", UUID.randomUUID().toString()).put("src", source).put("text", text).put("at", at));
-                prefs(c).edit().putString("seen", tail(seen, MAX_SEEN).toString()).putString("items", tail(items, MAX).toString()).commit();
+                prefs(c).edit().putString("seen", tail(recent, MAX_SEEN).toString()).putString("items", tail(items, MAX).toString()).commit();
             } catch (JSONException e) {
                 return;
             }

@@ -4,7 +4,7 @@
   const cap = window.capacitorExports, onPhone = !!window.Capacitor?.isNativePlatform?.();
   const Ledger = onPhone ? cap.registerPlugin('Ledger') : null;
   const KEY = 'ledger-dev', clone = x => structuredClone(x);
-  let docs = {}, failed = false;
+  let docs = {}, failed = !onPhone && /; wv\)/.test(navigator.userAgent);
   const subs = new Set();
 
   const disk = {
@@ -12,6 +12,7 @@
     write: async t => { Ledger ? await Ledger.save({ data: t }) : localStorage.setItem(KEY, t); },
   };
   const ready = (async () => {
+    if (failed) return;
     try { const t = await disk.read(); if (t) docs = JSON.parse(t).docs; } catch (e) { failed = true; console.error(e); }
   })();
 
