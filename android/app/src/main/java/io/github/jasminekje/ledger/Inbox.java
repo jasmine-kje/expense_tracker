@@ -17,12 +17,13 @@ final class Inbox {
     static final String SMS = "sms";
     static final String PAY = "pay";
     static final String MSG = "msg";
+    static final String CARD = "card";
     static final String SHARE = "share";
 
     private static final int MAX = 300;
     private static final int MAX_SEEN = 200;
     private static final long SAME_MS = 10 * 60 * 1000L;
-    private static final Pattern AMOUNT = Pattern.compile("\\d[\\d,]*\\s*원|(^|\\n)\\s*\\d{1,3}(,\\d{3})+\\s*($|\\n)");
+    private static final Pattern AMOUNT = Pattern.compile("\\d[\\d,]*\\s*원|[₩￦]\\s*\\d|(^|\\n)\\s*\\d{1,3}(,\\d{3})+\\s*($|\\n)");
     private static final Pattern WORD = Pattern.compile("승인|결제|출금|입금|취소|사용");
     private static final Pattern NOT_PAY = Pattern.compile("인증번호|\\(광고\\)|결제\\s*예정|명세서");
 
@@ -53,6 +54,15 @@ final class Inbox {
 
     static void setOn(Context c, String kind, boolean on) {
         c.getSharedPreferences("read", Context.MODE_PRIVATE).edit().putBoolean(kind, on).commit();
+    }
+
+    /** 알림을 못 읽을 때 원인을 찾기 위한 기록. 어느 앱인지, 언제인지, 읽었는지만 남기고 내용은 남기지 않는다. */
+    static void setLast(Context c, String source, long at, boolean ok) {
+        c.getSharedPreferences("last", Context.MODE_PRIVATE).edit().putString("src", source).putLong("at", at).putBoolean("ok", ok).commit();
+    }
+
+    static SharedPreferences last(Context c) {
+        return c.getSharedPreferences("last", Context.MODE_PRIVATE);
     }
 
     static boolean isPayment(String source, String text) {

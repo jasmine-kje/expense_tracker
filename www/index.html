@@ -130,8 +130,9 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
     <div id="aAuto" hidden>
     <p style="margin-top:14px">자동으로 읽기</p>
     <button type="button" class="set" id="aSms" role="switch" aria-checked="false"><span>카드 문자<small></small></span><i></i></button>
-    <button type="button" class="set" id="aNoti" role="switch" aria-checked="false"><span>삼성페이·메시지 앱 알림<small></small></span><i></i></button>
+    <button type="button" class="set" id="aNoti" role="switch" aria-checked="false"><span>삼성페이·카드·메시지 앱 알림<small></small></span><i></i></button>
     <p class="tip">처음에는 꺼져 있어요. 켜면 폰의 권한 화면이 열리고, 허용된 게 확인되면 켜져요. 켠 뒤에 온 것부터 읽어요.</p>
+    <p class="tip" id="aLast" hidden></p>
     <p class="tip">권한 스위치가 흐리게 보이거나 ‘제한된 설정’이라고 나오면 <button type="button" id="aInfo">앱 정보</button>를 열고 오른쪽 위 점 세 개에서 ‘제한된 설정 허용’을 누른 다음 다시 켜세요.</p></div></details>
   <details class="sec2" id="sBack"><summary>백업과 가져오기</summary>
     <div class="card"><b>구글 드라이브</b><p id="gS"></p>

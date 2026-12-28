@@ -130,6 +130,12 @@ public class LedgerPlugin extends Plugin {
             out.put(kind, ok && Inbox.isOn(getContext(), kind));
         }
         out.put("allowed", allowed);
+        SharedPreferences l = Inbox.last(getContext());
+        JSObject last = new JSObject();
+        last.put("src", l.getString("src", ""));
+        last.put("at", l.getLong("at", 0));
+        last.put("ok", l.getBoolean("ok", false));
+        out.put("last", last);
         return out;
     }
 

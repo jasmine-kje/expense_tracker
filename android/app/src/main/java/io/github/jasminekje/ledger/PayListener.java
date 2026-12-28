@@ -6,7 +6,7 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
 /**
- * 삼성월렛 알림과 메시지 앱 알림만 본다. 다른 앱의 알림은 내용을 읽지 않고 넘긴다.
+ * 삼성월렛, 신한 SOL페이, 메시지 앱 알림만 본다. 다른 앱의 알림은 내용을 읽지 않고 넘긴다.
  * 메시지 앱을 보는 이유: 긴 문자(LMS)와 채팅+(RCS)는 SMS 수신 방식으로 들어오지 않는다.
  */
 public class PayListener extends NotificationListenerService {
@@ -15,6 +15,8 @@ public class PayListener extends NotificationListenerService {
         switch (pkg) {
             case "com.samsung.android.spay":
                 return Inbox.PAY;
+            case "com.shcard.smartpay": // 신한 SOL페이
+                return Inbox.CARD;
             case "com.samsung.android.messaging":
             case "com.google.android.apps.messaging":
                 return Inbox.MSG;
@@ -35,7 +37,9 @@ public class PayListener extends NotificationListenerService {
         if (big.length() > text.length()) text = big;
         // 메시지 앱의 제목은 보낸 사람이라 뺀다
         if (Inbox.PAY.equals(source)) text = str(x.getCharSequence(Notification.EXTRA_TITLE)) + "\n" + text;
-        Inbox.add(this, source, text.trim(), sbn.getPostTime());
+        text = text.trim();
+        Inbox.setLast(this, source, sbn.getPostTime(), Inbox.isPayment(source, text));
+        Inbox.add(this, source, text, sbn.getPostTime());
     }
 
     private static String str(CharSequence c) {

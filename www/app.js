@@ -249,13 +249,13 @@ $('bdP').onclick=async()=>{if(!budOK)return;const k=ym,old={...bud};
     bdSave(k,v);draw();toast('지난달 예산을 가져왔어요',()=>{bdSave(k,old);draw()})}catch{toast('지난달 예산을 불러오지 못했어요.')}};
 
 // 결제 문자 읽기
-const JUNK=[/\[[^\]\n]*\]/g,/총?\s*(누적|잔액|잔여|한도|이용가능|결제예정|포인트)[^\n]*/g,/[가-힣]\*+[가-힣]*\s*님?/g,/(^|\n)[가-힣]{2,4}\s*\(\d{3,4}\)/g,/\d{1,2}(\/|\.|-|월\s?)\d{1,2}일?(?=\s|$|\()/g,/\(?\d{1,2}:\d{2}(:\d{2})?\)?/g,/[\d,]+\s*원/g,/\(?(일시불|할부|\d+\s*개월)\)?/g,/(삼성|신한|현대|국민|롯데|우리|하나|농협|비씨)\s*\(?[\d*]{3,}\)?/g,/(KB|NH|BC|IBK)?[가-힣]*(카드|은행|뱅크|월렛|페이)(?![가-힣])\s*([A-Z]\d?(?=\s))?\s*\(?[\d*]*\)?/g,/(KB|NH|BC|IBK)(?=\s|$)/g,/체크카드\s*(출금|승인|결제)?/g,/[\d*-]{4,}/g,/(승인|결제|사용|출금|입금|이체|취소|완료|거절|해외|국내|님|본인|가족)+(?=[\s:,.]|$)/g,/\(주\)|㈜|주식회사/g];
+const JUNK=[/\[[^\]\n]*\]/g,/(^|\n)\s*[-·•*]?\s*(승인금액|이용금액|결제금액|승인일시|이용일시|결제일시|거래일시|승인시간|가맹점명?|이용가맹점|이용처|사용처)\s*:?/g,/[₩￦]\s*[\d,]+/g,/총?\s*(누적|잔액|잔여|한도|이용가능|결제예정|포인트)[^\n]*/g,/[가-힣]\*+[가-힣]*\s*님?/g,/(^|\n)[가-힣]{2,4}\s*\(\d{3,4}\)/g,/\d{1,2}(\/|\.|-|월\s?)\d{1,2}일?(?=\s|$|\()/g,/\(?\d{1,2}:\d{2}(:\d{2})?\)?/g,/[\d,]+\s*원/g,/\(?(일시불|할부|\d+\s*개월)\)?/g,/(삼성|신한|현대|국민|롯데|우리|하나|농협|비씨)\s*\(?[\d*]{3,}\)?/g,/(KB|NH|BC|IBK)?[가-힣]*(카드|은행|뱅크|월렛|페이)(?![가-힣])\s*([A-Z]\d?(?=\s))?\s*\(?[\d*]*\)?/g,/(KB|NH|BC|IBK)(?=\s|$)/g,/체크카드\s*(출금|승인|결제)?/g,/[\d*-]{4,}/g,/(승인|결제|사용|출금|입금|이체|취소|완료|거절|해외|국내|님|본인|가족)+(?=[\s:,.]|$)/g,/\(주\)|㈜|주식회사/g];
 function readSms(text,at){
   const parts=text.replace(/\r/g,'').split(/(?=\[Web발신\])|\n\s*\n/).map(x=>x.trim()).filter(x=>x.replace('[Web발신]','').trim());
   const now=at?new Date(at):new Date(),out=[];let miss=0;
   for(const t of parts){
     const u=t.replace(/총?\s*(누적|잔액|잔여|한도|이용가능|결제예정|포인트)[^\n]*/g,' ');
-    const a=u.match(/(\d[\d,]*)\s*원/)||u.match(/^\s*(\d{1,3}(?:,\d{3})+|\d{3,7})\s*$/m),v=a?num(a[1]):0;
+    const a=u.match(/(\d[\d,]*)\s*원/)||u.match(/[₩￦]\s*(\d[\d,]*)/)||u.match(/^\s*(\d{1,3}(?:,\d{3})+|\d{3,7})\s*$/m),v=a?num(a[1]):0;
     if(!v||/인증번호|결제\s*예정|청구|명세서/.test(t)&&!/승인/.test(t)){miss++;continue}
     let d=iso(now);const w=u.match(/(?:^|[^\d,])(\d{1,2})(?:\/|\.|-|월\s?)(\d{1,2})(?=일|\s|$|\()/);
     if(w){let x=okDate(now.getFullYear(),+w[1],+w[2]);if(x&&x>iso(new Date(now.getTime()+864e5)))x=okDate(now.getFullYear()-1,+w[1],+w[2]);if(x)d=x}
@@ -271,7 +271,7 @@ async function smRead(){
   const run=++smN,seen={},key=new Set();let{out,miss}=pendOn?pendRows():readSms($('smX').value);
   try{for(const k of new Set(out.map(e=>e.d.slice(0,7))))seen[k]=k===ym&&ready?items:(await col(k).get()).docs.map(x=>x.data())}catch{}
   if(run!==smN)return;
-  smR=out.map(e=>{const q=[e.d,e.tm,e.a,e.m].join('|'),dup=key.has(q)||(seen[e.d.slice(0,7)]||[]).some(x=>x.d===e.d&&x.a===e.a);key.add(q);if(pendOn&&!e.no&&pendTwin(e,out))e.no='같은 결제가 카드 문자와 삼성페이 알림으로 두 번 온 것 같아요.';if(!e.no&&dup)e.no='같은 날짜에 같은 금액이 이미 있어요. 다른 결제라면 체크하세요.';return{...e,on:!e.no}});
+  smR=out.map(e=>{const q=[e.d,e.tm,e.a,e.m].join('|'),dup=key.has(q)||(seen[e.d.slice(0,7)]||[]).some(x=>x.d===e.d&&x.a===e.a);key.add(q);if(pendOn&&!e.no&&pendTwin(e,out))e.no='같은 결제가 카드사와 삼성페이에서 두 번 온 것 같아요. 다른 쪽을 넣으면 함께 지워져요.';if(!e.no&&dup)e.no='같은 날짜에 같은 금액이 이미 있어요. 다른 결제라면 체크하세요.';return{...e,on:!e.no}});
   smDraw(miss);
 }
 function smDraw(miss){
@@ -283,7 +283,9 @@ const smBtn=()=>{const n=smR.filter(e=>e.on).length;$('smS').hidden=!smR.length;
 // 앱: 자동으로 읽은 문자와 알림. 확인 전에는 기록에 넣지 않는다
 const N=window.LedgerNative;
 function pendRows(){const out=pendL.map(p=>{const x=readSms(p.text,p.at).out[0]||{d:iso(new Date(p.at)),a:0,m:'',k:'out',c:'',s:'',tm:'',no:'금액을 읽지 못했어요. 원문을 보고 적어주세요.'};return{...x,pid:p.id,raw:p.text,src:p.src,at:p.at}});return{out,miss:0}}
-const pendTwin=(e,L)=>e.src==='pay'&&L.some(x=>x!==e&&x.src!=='pay'&&x.a===e.a&&Math.abs(x.at-e.at)<6e5);
+// 삼성페이 알림과 카드사 쪽 알림이 같은 결제면 가게 이름이 있는 쪽을 남긴다
+const near=(x,e)=>x!==e&&x.a>0&&x.a===e.a&&(x.src==='pay')!==(e.src==='pay')&&Math.abs(x.at-e.at)<6e5;
+const pendTwin=(e,L)=>L.some(x=>near(x,e)&&(e.src==='pay'?!!x.m:!e.m));
 async function pendLoad(){try{pendL=await N.inbox()}catch{return}$('pend').hidden=!pendL.length;$('pend').textContent='확인 대기 '+pendL.length}
 function smMode(p){pendOn=p;$('smB').hidden=p;$('smT').textContent=p?'확인 대기':'문자로 입력';$('smN').textContent=p?'카테고리를 확인하고 넣으면 기록돼요. 체크를 끈 내역은 그대로 남아요.':'문자 원문은 저장하지 않아요. 확인하고 넣은 내역만 남아요.'}
 $('pend').onclick=async()=>{await pendLoad();if(!pendL.length||!db||!catsOK)return;smMode(true);smR=[];smDraw(0);$('sm').showModal();smRead()};
@@ -295,7 +297,8 @@ const RD={sms:['aSms','카드 문자'],noti:['aNoti','알림']};
 const want=v=>{try{if(v===undefined){const w=JSON.parse(localStorage.getItem('want'));return w&&Date.now()-w.t<6e5?w.k:null}v?localStorage.setItem('want',JSON.stringify({k:v,t:Date.now()})):localStorage.removeItem('want')}catch{return null}};
 async function stAuto(){let s=await N.status().catch(()=>null);if(!s)return;$('aAuto').hidden=!N.onPhone;const k=want();
   if(k&&!document.hidden){if(s.allowed[k]){want(null);s=await N.setRead(k,true);if(s[k])toast(RD[k][1]+' 읽기를 켰어요')}}
-  for(const x in RD){const b=$(RD[x][0]);b.setAttribute('aria-checked',!!s[x]);b.querySelector('small').textContent=s[x]?'켜짐':s.allowed[x]?'꺼짐':'꺼짐 · 권한 필요'}}
+  for(const x in RD){const b=$(RD[x][0]);b.setAttribute('aria-checked',!!s[x]);b.querySelector('small').textContent=s[x]?'켜짐':s.allowed[x]?'꺼짐':'꺼짐 · 권한 필요'}
+  const l=s.last;$('aLast').hidden=!l?.at;if(l?.at)$('aLast').textContent=`마지막으로 본 알림: ${({pay:'삼성월렛',card:'신한 SOL페이',msg:'메시지 앱'})[l.src]||''} ${when(l.at)} · ${l.ok?'결제로 읽음':'결제 내용을 못 찾아 넘김'}`}
 async function turn(k){const s=await N.status();
   if(s[k]){want(null);await N.setRead(k,false);toast(RD[k][1]+' 읽기를 껐어요. 권한은 폰 설정에서 따로 뺄 수 있어요.');return stAuto()}
   want(k);if(s.allowed[k])return stAuto();
@@ -349,7 +352,7 @@ $('smL').oninput=ev=>{const i=ev.target.closest('.sr')?.dataset.i,f=ev.target.da
 $('smF').onsubmit=async ev=>{ev.preventDefault();const L=smR.filter(e=>e.on),bad=L.find(e=>!cat(e.c))?'카테고리를 고르지 않은 내역이 있어요.':L.find(e=>!(e.a>0&&e.a<1e12))?'금액을 확인해주세요.':'';
   if(bad||!L.length){$('smE').textContent=bad;$('smE').hidden=!bad;return}
   $('smS').disabled=true;let n=0;
-  try{for(const e of L){const x={id:'',d:e.d,a:e.a,m:e.m.trim(),c:e.c,s:e.s,k:e.k};await put(x);teach(x);e.on=false;e.ok=true;n++;if(e.pid)await pendDrop([e.pid])}$('sm').close();toast(n+'건 넣었어요')}
+  try{for(const e of L){const x={id:'',d:e.d,a:e.a,m:e.m.trim(),c:e.c,s:e.s,k:e.k};await put(x);teach(x);e.on=false;e.ok=true;n++;if(e.pid)await pendDrop([e.pid,...smR.filter(x=>!x.on&&!x.ok&&near(x,e)).map(x=>x.pid)])}$('sm').close();toast(n+'건 넣었어요')}
   catch(x){smR=smR.filter(e=>!e.ok);smDraw(0);$('smE').textContent=(n?n+'건은 넣었어요. ':'')+why(x);$('smE').hidden=false}};
 
 // 소득 창
