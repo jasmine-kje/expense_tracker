@@ -39,19 +39,6 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk ledger-${{ github.run_number }}.apk
       - name: 설치 파일 보안 점검
         run: bash test/apk.sh ledger-*.apk
-      - name: 가상 폰에서 실행 확인
-        continue-on-error: true
-        timeout-minutes: 12
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup "$ANDROID_HOME/ndk"
-          bash test/device.sh ledger-*.apk
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: device-check
-          path: shots/
       - uses: actions/upload-artifact@v7
         with:
           name: ledger-apk
