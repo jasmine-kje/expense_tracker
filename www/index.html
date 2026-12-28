@@ -5,23 +5,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>달력 가계부</title>
-<link rel="stylesheet" href="jua.css">
+<link rel="stylesheet" href="fonts.css">
 <script src="capacitor.js"></script>
 <script src="native.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1724);--ink:light-dark(#2d2640,#ece8f6);--mute:light-dark(#6a6180,#b0a8c4);--line:light-dark(#e6dff3,#373049);--soft:light-dark(#f3eefc,#262135);--y:light-dark(#ddd2f5,#352c50);--mark:light-dark(#cbbaf0,#6a58a0);--pri:light-dark(#6d57ad,#c3b2f0);--on:light-dark(#fff,#241c3b);--fld:light-dark(#fff,#221c34);--red:light-dark(#b83a55,#f59aac)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tone]{--bg:light-dark(#fff,oklch(.21 .02 var(--h)));--ink:light-dark(oklch(.29 .04 var(--h)),oklch(.94 .015 var(--h)));--mute:light-dark(oklch(.5 .035 var(--h)),oklch(.76 .03 var(--h)));--line:light-dark(oklch(.92 .02 var(--h)),oklch(.34 .03 var(--h)));--soft:light-dark(oklch(.965 .015 var(--h)),oklch(.26 .03 var(--h)));--y:light-dark(oklch(.9 .05 var(--h)),oklch(.33 .055 var(--h)));--mark:light-dark(oklch(.82 .085 var(--h)),oklch(.5 .09 var(--h)));--pri:light-dark(oklch(.52 .085 var(--h)),oklch(.82 .08 var(--h)));--on:light-dark(#fff,oklch(.25 .04 var(--h)));--fld:light-dark(#fff,oklch(.245 .025 var(--h)))}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 :root{--st:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));--sb:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
 body{padding-bottom:var(--sb);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}input,textarea{user-select:text;-webkit-user-select:text}
-body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--z,1))/1.45 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-synthesis:none;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--z,1))/1.45 var(--font,Jua),"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-synthesis:none;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums;word-break:keep-all}
 button,input{font:inherit;color:inherit}
 @supports(-webkit-touch-callout:none){input,select{font-size:16px!important}}
 button{background:none;border:0;padding:0;cursor:pointer;min-height:44px}
 input{height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-:focus-visible{outline:3px solid #9a83dc;outline-offset:1px}
+:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
 h1,h2,p{margin:0}h2{font-size:calc(18px*var(--z,1))}
 [hidden]{display:none!important}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
@@ -47,7 +48,7 @@ header{background:var(--y);color:var(--ink);padding:12px max(16px,calc((100% - 1
 #flow{font-size:calc(14px*var(--z,1));margin-top:2px}
 #gauge{height:10px;border-radius:5px;background:var(--fld);overflow:hidden;margin:6px 0 2px}#gauge i{display:block;height:100%;background:var(--pri)}#gauge.over i{background:var(--red)}
 .drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px;max-width:640px}
-select{font:inherit;font-weight:600;height:44px;width:100%;padding:0 26px 0 12px;border:0;border-radius:8px;color:var(--ink);background:var(--fld) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a74cc' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;text-overflow:ellipsis}
+select{font:inherit;font-weight:600;height:44px;width:100%;padding:0 26px 0 12px;border:0;border-radius:8px;color:var(--ink);background:var(--fld) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a8499' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;text-overflow:ellipsis}
 select:disabled{opacity:.55}
 #tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--y);padding:calc(8px + var(--st)) max(12px,calc((100% - 1160px)/2)) 8px}
 #tabs button{height:46px;white-space:nowrap;border-radius:12px;color:var(--mute);font-weight:600}#tabs button[aria-current=page]{background:var(--pri);color:var(--on);font-weight:800}
@@ -67,7 +68,7 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
 .day em{font-style:normal;font-size:calc(13px*var(--z,1));width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%}
 .day.today em{background:var(--mark);color:var(--ink);font-weight:800}
 .day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pri);border-radius:8px}
-.day b{font-size:calc(13px*var(--z,1));line-height:1.35;color:light-dark(color-mix(in oklab,var(--c) 58%,#2a1250),var(--c));color:light-dark(oklch(from var(--c) .53 calc(c*1.5) h),var(--c));text-align:center;white-space:nowrap;letter-spacing:-.02em;flex:none}
+.day b{font-size:calc(13px*var(--zc,1));line-height:1.35;color:light-dark(color-mix(in oklab,var(--c) 58%,#2a1250),var(--c));color:light-dark(oklch(from var(--c) .53 calc(c*1.5) h),var(--c));text-align:center;white-space:nowrap;letter-spacing:-.02em;flex:none}
 .day small{font-size:calc(13px*var(--z,1));line-height:1.1;color:var(--mute);text-align:center}.day .f{display:none}
 @media(min-width:760px){.day{padding:6px}.day b{font-size:calc(14px*var(--z,1));line-height:1.5;text-align:start;padding:0 3px}.day .f{display:inline}.day .h{display:none}}
 @media(max-width:959px){#dayBox{display:none}}
@@ -133,6 +134,8 @@ label{display:grid;gap:4px;font-size:calc(14px*var(--z,1));color:var(--mute)}lab
 textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
 .set{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--line)}.set b{font-weight:400;color:var(--mute)}.set b.on{color:var(--pri)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
 .sr{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.sr.off>:not(.chk){opacity:.45}.sr .w{color:var(--red);font-size:calc(14px*var(--z,1))}.sr .chk b{font-weight:400}
+#st{padding-top:calc(18px + var(--st));padding-bottom:calc(24px + var(--sb))}#st .top{top:calc(-18px - var(--st));padding-top:calc(10px + var(--st));margin-top:calc(-18px - var(--st))}#st{width:min(720px,100%);height:100%;max-height:100%;max-width:none;border-radius:0}#st fieldset{margin-top:22px}#st legend{font-size:calc(15px*var(--z,1));color:var(--ink);padding-bottom:8px}.sample{background:var(--y);border-radius:14px;padding:18px;margin-top:14px;font-size:calc(18px*var(--z,1))}.sample b{color:var(--pri)}#stC .dot{width:18px;height:18px}
+.mood{display:flex;align-items:center;gap:8px;font-size:calc(15px*var(--z,1))}.mood i{font-style:normal;font-size:calc(28px*var(--z,1));line-height:1.2}
 .ce{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
 .ce div{display:flex;gap:6px;align-items:center}.ce .s{padding-inline-start:28px}
 .ce .c{width:44px;flex:none;display:grid;place-items:center}.ce .c .dot{width:24px;height:24px}
@@ -164,22 +167,24 @@ textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12p
   <div id="smL"></div><p id="smE" role="alert" style="color:var(--red)" hidden></p>
   <div class="act"><button class="pri" id="smS" hidden>넣기</button></div>
 </form></dialog>
-<dialog id="st" aria-labelledby="stT"><h2 id="stT">화면 설정</h2>
-  <fieldset style="margin-top:14px"><legend>글자 크기</legend><div class="chips wrap" id="stZ"></div></fieldset>
-  <fieldset style="margin-top:14px"><legend>바탕색</legend><div class="chips wrap" id="stM"></div></fieldset>
-  <fieldset style="margin-top:14px" id="stA"><legend>결제 자동으로 읽기</legend>
+<dialog id="st" aria-labelledby="stT"><div class="top"><h2 id="stT">설정</h2><button type="button" id="stN" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <p class="sample">12월 28일 ☕ 카페 <b>-5,600원</b></p>
+  <fieldset><legend>글꼴</legend><div class="chips wrap" id="stF"></div></fieldset>
+  <fieldset><legend>글자 크기</legend><div class="chips wrap" id="stZ"></div></fieldset>
+  <fieldset><legend>테마 색상</legend><div class="chips wrap" id="stC"></div></fieldset>
+  <fieldset><legend>바탕색</legend><div class="chips wrap" id="stM"></div></fieldset>
+  <fieldset id="stA"><legend>결제 자동으로 읽기</legend>
     <button type="button" class="set" id="aSms"><span>카드 문자</span><b></b></button>
     <button type="button" class="set" id="aNoti"><span>삼성페이·메시지 앱 알림</span><b></b></button>
     <p class="tip">읽은 내용은 폰 안의 ‘확인 대기’에만 모여요. 켠 뒤에 온 것부터 읽어요. ‘제한된 설정’이라고 나오면 <button type="button" id="aInfo">앱 정보</button>를 열고 오른쪽 위 점 세 개에서 ‘제한된 설정 허용’을 누른 다음 다시 켜세요.</p></fieldset>
-  <fieldset style="margin-top:14px"><legend>기록 옮기기</legend><div class="chips wrap">
+  <fieldset><legend>기록 옮기기</legend><div class="chips wrap">
     <button type="button" id="inCsv">CSV 가져오기</button><button type="button" id="outAll">전체 백업</button><button type="button" id="inAll">백업 불러오기</button></div>
     <p class="tip">기록은 이 폰에만 있어요. 앱을 지우면 함께 사라지니 가끔 전체 백업을 해두세요.</p>
-    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></fieldset>
-  <div class="act" style="margin-top:18px"><button type="button" class="pri" id="stN">닫기</button></div></dialog>
+    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></fieldset></dialog>
 <dialog id="cd" aria-labelledby="cdT"><form id="cdF" autocomplete="off">
   <div class="top"><h2 id="cdT">카테고리 관리</h2><button type="button" id="cdQ" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
   <div class="chips wrap" id="cdK" role="group" aria-label="구분"></div>
-  <p style="color:var(--mute);font-size:calc(15px*var(--z,1))">이름을 눌러 고치고, ↑로 순서를 올려요. 동그라미는 색이에요. 지운 카테고리의 내역은 사라지지 않고 미분류로 남아요.</p>
+  <p style="color:var(--mute);font-size:calc(15px*var(--z,1))">이름을 눌러 고치고, ↑로 순서를 올려요. 동그라미는 색이에요. 이모지를 넣고 싶으면 이름 앞에 적으세요. 지운 카테고리의 내역은 사라지지 않고 미분류로 남아요.</p>
   <div id="cdL"></div>
   <button type="button" class="sec" id="cdA">큰 카테고리 추가</button>
   <div class="act"><button type="button" class="sec" id="cdN">취소</button><button class="pri">저장</button></div>

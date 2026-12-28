@@ -53,10 +53,10 @@ adb emu sms send 15447200 '[Web발신] 인증번호 123456 을 입력하세요'
 adb shell cmd notification post -S bigtext -t 'Bank' other 'other_app_9,999원_결제' > /dev/null
 waitfor '확인 대기 1'; adb exec-out screencap -p > shots/2-inbox.png
 tap '확인 대기 1'; waitfor '원문 보기'; adb exec-out screencap -p > shots/3-review.png
-adb shell input keyevent BACK; sleep 1
+adb shell input keyevent BACK; sleep 2; waitfor '지출 입력'; adb shell input keyevent BACK; sleep 1; start; waitfor '지출 입력'
 
 echo '== 저장과 다시 열기'
-tap '설정'; tap '다크'; sleep 2; adb exec-out screencap -p > shots/4-dark.png
+tap '설정'; tap '다크'; sleep 2; adb exec-out screencap -p > shots/4-settings.png; adb shell input keyevent BACK; sleep 1; waitfor '지출 입력'
 adb shell am force-stop $PKG; start; waitfor '확인 대기 1'; adb exec-out screencap -p > shots/5-reopen.png
 
 echo '== 폰 안의 파일'
