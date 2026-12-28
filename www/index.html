@@ -89,7 +89,7 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
 </style>
 <main>
 <header>
-  <div class="lab"><span id="sub"></span><button type="button" id="pend" hidden></button><button type="button" id="openSet">설정</button></div>
+  <div class="lab"><span id="sub"></span><button type="button" id="pend" hidden></button><button type="button" id="openSet">마이페이지</button></div>
   <div class="big"><b id="total">0원</b></div>
   <div class="left" id="left"></div>
   <div id="gauge" hidden><i></i></div><div id="flow"></div>
@@ -132,9 +132,11 @@ label{display:grid;gap:4px;font-size:calc(14px*var(--z,1));color:var(--mute)}lab
 .top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-18px;margin:-18px -18px 0;padding:10px 10px 6px 18px;background:var(--bg);z-index:2}.top button{width:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft)}
 #toSms{width:auto;padding:0 14px;display:block;border:1.5px solid var(--mark)}#toSms[hidden]{display:none}
 textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
-.set{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--line)}.set b{font-weight:400;color:var(--mute)}.set b.on{color:var(--pri)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
+.card{background:var(--soft);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:8px}.card>b{font-weight:400;font-size:calc(17px*var(--z,1))}.card .chips button{background:var(--bg)}.set{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--line)}.set b{font-weight:400;color:var(--mute)}.set b.on{color:var(--pri)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
 .sr{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.sr.off>:not(.chk){opacity:.45}.sr .w{color:var(--red);font-size:calc(14px*var(--z,1))}.sr .chk b{font-weight:400}
-#st{padding-top:calc(18px + var(--st));padding-bottom:calc(24px + var(--sb))}#st .top{top:calc(-18px - var(--st));padding-top:calc(10px + var(--st));margin-top:calc(-18px - var(--st))}#st{width:min(720px,100%);height:100%;max-height:100%;max-width:none;border-radius:0}#st fieldset{margin-top:22px}#st legend{font-size:calc(15px*var(--z,1));color:var(--ink);padding-bottom:8px}.sample{background:var(--y);border-radius:14px;padding:18px;margin-top:14px;font-size:calc(18px*var(--z,1))}.sample b{color:var(--pri)}#stC .dot{width:18px;height:18px}
+#st{padding-top:calc(18px + var(--st));padding-bottom:calc(24px + var(--sb))}#st .top{top:calc(-18px - var(--st));padding-top:calc(10px + var(--st));margin-top:calc(-18px - var(--st))}#st{width:min(720px,100%);height:100%;max-height:100%;max-width:none;border-radius:0}#st fieldset{margin-top:18px}#st fieldset:first-of-type{margin-top:12px}#st legend{font-size:calc(15px*var(--z,1));color:var(--ink);padding-bottom:8px}.sample{background:var(--y);border-radius:14px;padding:18px;margin-top:14px;font-size:calc(18px*var(--z,1))}.sample b{color:var(--pri)}.me{display:flex;align-items:center;gap:14px;background:var(--y);border-radius:18px;padding:18px;margin-top:14px}#meF{font-size:calc(44px*var(--z,1));line-height:1.1}.me b{font-size:calc(20px*var(--z,1));font-weight:400}.me p{color:var(--mute);font-size:calc(15px*var(--z,1))}
+.sec2{border-bottom:1px solid var(--line);padding:4px 0}.sec2[open]{padding-bottom:18px}.sec2 summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:calc(17px*var(--z,1))}.sec2 summary::-webkit-details-marker{display:none}.sec2 summary::after{content:'›';font-size:24px;color:var(--mute);transition:transform .15s}.sec2[open] summary::after{transform:rotate(90deg)}#stP button{font-size:26px;padding:0 10px}
+#stC .dot{width:18px;height:18px}
 .mood{display:flex;align-items:center;gap:8px;font-size:calc(15px*var(--z,1))}.mood i{font-style:normal;font-size:calc(28px*var(--z,1));line-height:1.2}
 .ce{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
 .ce div{display:flex;gap:6px;align-items:center}.ce .s{padding-inline-start:28px}
@@ -167,20 +169,30 @@ textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12p
   <div id="smL"></div><p id="smE" role="alert" style="color:var(--red)" hidden></p>
   <div class="act"><button class="pri" id="smS" hidden>넣기</button></div>
 </form></dialog>
-<dialog id="st" aria-labelledby="stT"><div class="top"><h2 id="stT">설정</h2><button type="button" id="stN" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
-  <p class="sample">12월 28일 ☕ 카페 <b>-5,600원</b></p>
-  <fieldset><legend>글꼴</legend><div class="chips wrap" id="stF"></div></fieldset>
-  <fieldset><legend>글자 크기</legend><div class="chips wrap" id="stZ"></div></fieldset>
-  <fieldset><legend>테마 색상</legend><div class="chips wrap" id="stC"></div></fieldset>
-  <fieldset><legend>바탕색</legend><div class="chips wrap" id="stM"></div></fieldset>
-  <fieldset id="stA"><legend>결제 자동으로 읽기</legend>
+<dialog id="st" aria-labelledby="stT"><div class="top"><h2 id="stT">마이페이지</h2><button type="button" id="stN" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <div class="me"><span id="meF" aria-hidden="true"></span><div><b id="meN"></b><p id="meS"></p></div></div>
+  <details class="sec2"><summary>내 프로필</summary>
+    <label>이름<input id="pN" maxlength="12" placeholder="이름을 적어주세요"></label>
+    <fieldset><legend>캐릭터</legend><div class="chips wrap" id="stP"></div></fieldset></details>
+  <details class="sec2" id="sLook"><summary>화면 꾸미기</summary>
+    <p class="sample">12월 28일 ☕ 카페 <b>-5,600원</b></p>
+    <fieldset><legend>글꼴</legend><div class="chips wrap" id="stF"></div></fieldset>
+    <fieldset><legend>글자 크기</legend><div class="chips wrap" id="stZ"></div></fieldset>
+    <fieldset><legend>테마 색상</legend><div class="chips wrap" id="stC"></div></fieldset>
+    <fieldset><legend>바탕색</legend><div class="chips wrap" id="stM"></div></fieldset></details>
+  <details class="sec2"><summary>가계부 관리</summary><div class="chips wrap" id="stG"><button type="button" data-g="cats">카테고리</button><button type="button" data-g="bud">예산</button><button type="button" data-g="inc">매달 소득</button></div></details>
+  <details class="sec2" id="stA"><summary>결제 자동으로 읽기</summary>
     <button type="button" class="set" id="aSms"><span>카드 문자</span><b></b></button>
     <button type="button" class="set" id="aNoti"><span>삼성페이·메시지 앱 알림</span><b></b></button>
-    <p class="tip">읽은 내용은 폰 안의 ‘확인 대기’에만 모여요. 켠 뒤에 온 것부터 읽어요. ‘제한된 설정’이라고 나오면 <button type="button" id="aInfo">앱 정보</button>를 열고 오른쪽 위 점 세 개에서 ‘제한된 설정 허용’을 누른 다음 다시 켜세요.</p></fieldset>
-  <fieldset><legend>기록 옮기기</legend><div class="chips wrap">
-    <button type="button" id="inCsv">CSV 가져오기</button><button type="button" id="outAll">전체 백업</button><button type="button" id="inAll">백업 불러오기</button></div>
-    <p class="tip">기록은 이 폰에만 있어요. 앱을 지우면 함께 사라지니 가끔 전체 백업을 해두세요.</p>
-    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></fieldset></dialog>
+    <p class="tip">읽은 내용은 폰 안의 ‘확인 대기’에만 모여요. 켠 뒤에 온 것부터 읽어요. ‘제한된 설정’이라고 나오면 <button type="button" id="aInfo">앱 정보</button>를 열고 오른쪽 위 점 세 개에서 ‘제한된 설정 허용’을 누른 다음 다시 켜세요.</p></details>
+  <details class="sec2" id="sBack"><summary>백업과 가져오기</summary>
+    <div class="card"><b>구글 드라이브</b><p id="gS"></p>
+      <div class="chips wrap"><button type="button" id="gNew">드라이브에 백업 만들기</button><button type="button" id="gNow">지금 백업</button><button type="button" id="gGet">드라이브에서 가져오기</button><button type="button" id="gOff">연결 끊기</button></div>
+      <label class="chk" id="gAl"><input type="checkbox" id="gA">앱을 나갈 때 자동 백업</label>
+      <p class="tip">파일 고르는 화면이 열리면 왼쪽 위 메뉴(≡)에서 ‘드라이브’를 고르세요. 드라이브가 안 보이면 구글 드라이브 앱을 설치하고 로그인하세요. 백업 파일은 암호화되지 않으니 다른 사람과 공유하지 마세요.</p></div>
+    <div class="card"><b>파일로 옮기기</b><div class="chips wrap"><button type="button" id="outAll">파일로 백업</button><button type="button" id="inAll">백업 파일 가져오기</button><button type="button" id="inCsv">CSV 가져오기</button></div>
+      <p class="tip">기록은 이 폰에만 있어요. 앱을 지우면 함께 사라지니 드라이브나 파일로 백업해 두세요.</p></div>
+    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></details></dialog>
 <dialog id="cd" aria-labelledby="cdT"><form id="cdF" autocomplete="off">
   <div class="top"><h2 id="cdT">카테고리 관리</h2><button type="button" id="cdQ" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
   <div class="chips wrap" id="cdK" role="group" aria-label="구분"></div>

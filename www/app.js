@@ -24,6 +24,7 @@ function amount(t){
   while(m=re.exec(t)){let v=num(m[1])*(m[2]?1e4:m[5]?1e3:1)+(m[3]?num(m[3])*(m[4]?1e3:1):0);last={v:Math.round(v),i:m.index,n:m[0].length}}
   return last;
 }
+const PS=['🐣','🐰','🐻','🐱','🐶','🦊','🐼','🐹'].map(x=>[x,x]);
 const FS=[['jua','주아','Jua',1],['gaegu','개구','Gaegu',1.14],['gamja','감자꽃','"Gamja Flower"',1.12],['gowun','고운돋움','"Gowun Dodum"',.96],['sys','기본 글꼴','system-ui',.96]],CS=[['violet','연보라',295],['pink','벚꽃 분홍',5],['peach','살구',55],['mint','민트',170],['sky','하늘',240]];
 const ZS=[[.88,'작게'],[1,'보통'],[1.12,'크게'],[1.25,'아주 크게']];
 let pref={},zoom=1,ym=today().slice(0,7),sel=null,fk='out',bud={},budOK=false,bc={},tab='cal',keep=null,raw=[],rules=[],recOK=false,rid=null,rTouch=false,cdk='out',offB=null,fc='',fs='',items=[],cats=DEF,learn={},db=null,uid=null,ready=false,catsOK=false,learnOK=false,draft=null,copy=null,off=null,timer=0,undo=null,tt=0,downloads=null;
@@ -218,18 +219,21 @@ $('eX').onclick=async()=>{const e={...(items.find(x=>x.id===draft.id)||draft)};
 
 // 화면 설정: 기기에 바로 저장하고, 계정에도 저장해 다른 기기에서 이어 쓴다
 function applyPref(v){const has=(L,x,d)=>L.some(y=>y[0]===x)?x:d;
-  pref={mode:['light','dark'].includes(v?.mode)?v.mode:'auto',z:has(ZS,v?.z,1),font:has(FS,v?.font,'jua'),tone:has(CS,v?.tone,'violet')};zoom=pref.z;
+  pref={mode:['light','dark'].includes(v?.mode)?v.mode:'auto',z:has(ZS,v?.z,1),font:has(FS,v?.font,'jua'),tone:has(CS,v?.tone,'violet'),face:has(PS,v?.face,'🐣'),nick:typeof v?.nick==='string'?v.nick.slice(0,12):''};zoom=pref.z;
   const R=document.documentElement,f=FS.find(x=>x[0]===pref.font);if(pref.mode==='auto')delete R.dataset.mode;else R.dataset.mode=pref.mode;
   if(pref.tone==='violet')delete R.dataset.tone;else R.dataset.tone=pref.tone;
   R.style.setProperty('--h',CS.find(x=>x[0]===pref.tone)[2]);R.style.setProperty('--font',f[2]);R.style.setProperty('--zc',zoom*Math.min(1,f[3]));R.style.setProperty('--z',(zoom*f[3]).toFixed(3));
   const b=(k,L,on)=>L.map(([v,n,x])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${v===on}"${k==='font'?` style='font-family:${x}'`:''}>${k==='tone'?`<span class="dot" style="background:oklch(.82 .085 ${x})"></span>`:''}${n}</button>`).join('');
+  $('stP').innerHTML=b('face',PS,pref.face);$('meF').textContent=pref.face;$('meN').textContent=pref.nick?pref.nick+'님의 가계부':'나의 가계부';if(document.activeElement!==$('pN'))$('pN').value=pref.nick;
   const cs=getComputedStyle(R).colorScheme;LedgerNative.bars(cs==='dark'||(cs!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches));
   $('stZ').innerHTML=b('z',ZS,pref.z);$('stF').innerHTML=b('font',FS,pref.font);$('stC').innerHTML=b('tone',CS,pref.tone);$('stM').innerHTML=b('mode',[['light','화이트'],['dark','다크'],['auto','기기 설정대로']],pref.mode)}
 let p0=null;try{p0=JSON.parse(localStorage.getItem('pref'))}catch{}applyPref(p0);
-$('openSet').onclick=()=>{$('st').showModal();stAuto()};$('stN').onclick=()=>$('st').close();
-for(const i of['stZ','stM','stF','stC'])$(i).onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;applyPref({...pref,[k]:k==='z'?+b.dataset.v:b.dataset.v});draw();
-  document.querySelector(`#${i} [aria-pressed=true]`).focus();const v={...pref};try{localStorage.setItem('pref',JSON.stringify(v))}catch{}
-  if(db)chain=chain.then(()=>db.doc(`data/users/${uid}/prefs`).set(v)).catch(()=>{})};
+$('openSet').onclick=()=>{$('meS').textContent=ready?`${+ym.slice(5)}월에 ${items.length}건 기록했어요`:'';$('st').showModal();stAuto();gDraw()};$('stN').onclick=()=>$('st').close();
+function savePref(){const v={...pref};try{localStorage.setItem('pref',JSON.stringify(v))}catch{}if(db)chain=chain.then(()=>db.doc(`data/users/${uid}/prefs`).set(v)).catch(()=>{})}
+for(const i of['stZ','stM','stF','stC','stP'])$(i).onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;applyPref({...pref,[k]:k==='z'?+b.dataset.v:b.dataset.v});draw();
+  document.querySelector(`#${i} [aria-pressed=true]`).focus();savePref()};
+$('pN').oninput=e=>{pref.nick=e.target.value.trim().slice(0,12);$('meN').textContent=pref.nick?pref.nick+'님의 가계부':'나의 가계부'};$('pN').onchange=savePref;
+$('stG').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;$('st').close();g==='cats'?$('openCats').click():goTab(g)};
 
 // 월별 예산
 const bIn=(c,s)=>{const x=s||c,sp=items.filter(e=>!isIn(e)&&e.c===c.id&&(!s||e.s===s.id)).reduce((a,e)=>a+e.a,0);return`<label class="be ${s?'s':'b'}"><span>${esc(lb(x))}${sp?`<small> 쓴 돈 ${won(sp)}</small>`:''}</span><input id="b-${esc(x.id)}" data-b="${esc(x.id)}" value="${bc[x.id]?bc[x.id].toLocaleString('ko-KR'):''}" placeholder="0"${budOK&&catsOK?'':' disabled'}></label>`};
@@ -313,7 +317,21 @@ async function importCsv(text){
 }
 const pick=(b,f,fn)=>{$(b).onclick=()=>$(f).click();$(f).onchange=async()=>{const x=$(f).files[0];$(f).value='';if(!x||!db)return;$('st').close();fn(await x.text())}};
 pick('inCsv','fCsv',async t=>{try{const x=await importCsv(t);toast(`${x.n}건을 가져왔어요.${x.dup?` 이미 있는 ${x.dup}건은 건너뛰었어요.`:''}${x.bad?` 읽지 못한 ${x.bad}건은 뺐어요.`:''}`)}catch(e){toast(e.message==='형식'?'가계부에서 저장한 CSV 파일이 아니에요.':'가져오지 못했어요. 기록은 그대로예요.')}});
-pick('inAll','fAll',async t=>{try{const go=await N.restore(t);toast('지금 기록을 지우고 백업으로 바꿀까요?',()=>go().then(()=>location.reload(),()=>toast('바꾸지 못했어요. 기록은 그대로예요.')),'바꾸기')}catch{toast('전체 백업 파일이 아니에요.')}});
+pick('inAll','fAll',async t=>{try{const go=await N.restore(t);swap(go,'백업의 기록으로 바꿀까요? 지금 폰에 있는 기록은 사라져요.')}catch{toast('전체 백업 파일이 아니에요.')}});
+// 구글 드라이브: 안드로이드 파일 선택 화면으로 드라이브 안의 파일 하나를 골라 쓴다 (앱에 인터넷 권한이 없어도 된다)
+let G={linked:false};
+const when=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+async function gDraw(){G=await N.drive.status().catch(()=>({linked:false}));
+  $('gS').textContent=G.linked?`‘${G.name}’에 연결됨 · `+(G.at?when(G.at)+' 백업':'아직 백업 전')+(G.failed?' · 마지막 자동 백업에 실패했어요. ‘지금 백업’을 눌러주세요.':''):'아직 연결하지 않았어요.';
+  $('gNew').hidden=G.linked;$('gNow').hidden=$('gOff').hidden=$('gAl').hidden=!G.linked;$('gA').checked=!!G.auto}
+const swap=(go,msg,keep)=>{$('st').close();toast(msg,()=>go().then(()=>keep?.()).then(()=>location.reload(),()=>toast('바꾸지 못했어요. 기록은 그대로예요.')),'바꾸기')};
+$('gNew').onclick=async()=>{try{await N.drive.create('달력가계부_백업.json');toast2('드라이브에 백업했어요')}catch(e){if(e?.code!=='CANCELLED')toast2('백업하지 못했어요. 다시 해주세요.')}gDraw()};
+$('gNow').onclick=async()=>{try{await N.drive.save();toast2('백업했어요')}catch{toast2('백업하지 못했어요. 드라이브에서 파일이 지워졌는지 확인하고, 연결을 끊었다가 다시 만들어주세요.')}gDraw()};
+$('gGet').onclick=async()=>{let f;try{f=await N.drive.open()}catch(e){if(e?.code!=='CANCELLED')toast2('파일을 읽지 못했어요.');return}
+  try{const go=await N.restore(f.data);swap(go,`‘${f.name}’의 기록으로 바꿀까요? 지금 폰에 있는 기록은 사라져요.`,()=>N.drive.keep(f.uri))}catch{toast2('가계부 백업 파일이 아니에요.')}};
+$('gOff').onclick=async()=>{await N.drive.unlink();toast2('연결을 끊었어요. 드라이브의 백업 파일은 그대로 있어요.');gDraw()};
+$('gA').onchange=e=>N.drive.auto(e.target.checked);
+function toast2(m){$('st').close();toast(m)}
 $('outAll').onclick=()=>N.backup('가계부_백업_'+today()+'.json').then(()=>{$('st').close();toast('백업 파일을 저장했어요')},()=>{});
 
 $('toSms').onclick=()=>{smMode(false);$('ed').close();$('smX').value='';smR=[];smDraw(0);$('sm').showModal();$('smX').focus()};

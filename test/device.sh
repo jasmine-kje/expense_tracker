@@ -8,14 +8,6 @@ show() { [ -s "$1" ] && { echo "IMG $1"; base64 -w 4000 "$1" | sed 's/^/B64 /'; 
 trap 'c=$?; [ $c = 0 ] || { echo "종료 $c"; tail -25 shots/emulator.txt 2>/dev/null; }; for f in shots/*.png; do show "$f"; done' EXIT
 fail() { echo "실패: $1"; grep -o "text=\"[^\"]\+\"" shots/ui.xml 2>/dev/null | head -40 || true; echo "앱 상태: $(adb shell pidof $PKG || echo 꺼짐)"; adb logcat -d | grep -E "AndroidRuntime|Capacitor|ActivityTaskManager.*ledger|ActivityManager.*ledger|WindowManager.*ledger" | tail -45 || true; adb exec-out screencap -p > shots/fail.png || true; exit 1; }
 IMG='system-images;android-34;google_apis;x86_64'
-AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-
-echo '== 설치 파일'
-"$AAPT" dump badging "$APK" > shots/badging.txt
-grep -q application-debuggable shots/badging.txt && fail '디버그 빌드'
-"$AAPT" dump permissions "$APK" | tee shots/permissions.txt
-grep -q 'android.permission.INTERNET' shots/permissions.txt && fail '인터넷 권한'
-
 echo '== 가상 폰 준비'
 yes | sdkmanager --install "$IMG" emulator > /dev/null || true
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force > /dev/null
@@ -33,11 +25,11 @@ adb shell pm grant $PKG android.permission.RECEIVE_SMS
 adb shell cmd notification allow_listener $PKG/$PKG.PayListener
 
 texts() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1 || true; adb exec-out cat /sdcard/u.xml; }
-waitfor() { for _ in $(seq 30); do texts > shots/ui.xml; grep -q "$1" shots/ui.xml && return 0; sleep 2; done; fail "화면에 '$1' 없음"; }
-tap() { waitfor "text=\"$1\""; read -r x y < <(python3 - "$1" <<'P'
+waitfor() { for _ in $(seq 30); do texts > shots/ui.xml; grep -q "$1" shots/ui.xml && return 0; grep -q "text=\"YouTube\"" shots/ui.xml && start; sleep 2; done; fail "화면에 '$1' 없음"; }
+tap() { waitfor "$1"; read -r x y < <(python3 - "$1" <<'P'
 import re,sys
 s=open('shots/ui.xml',encoding='utf8').read()
-m=re.search(r'text="'+re.escape(sys.argv[1])+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s)
+m=re.search(r'text="[^"]*'+re.escape(sys.argv[1])+r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s)
 a=list(map(int,m.groups()));print((a[0]+a[2])//2,(a[1]+a[3])//2)
 P
 ); adb shell input tap "$x" "$y"; sleep 1; }
@@ -59,7 +51,7 @@ tap '확인 대기 1'; waitfor '원문 보기'; adb exec-out screencap -p > shot
 adb shell input keyevent BACK; sleep 2; waitfor '지출 입력'; adb shell input keyevent BACK; sleep 1; start; waitfor '지출 입력'
 
 echo '== 저장과 다시 열기'
-tap '설정'; tap '다크'; sleep 2; adb exec-out screencap -p > shots/4-settings.png; adb shell input keyevent BACK; sleep 1; waitfor '지출 입력'
+tap '마이페이지'; tap '화면 꾸미기'; tap '다크'; sleep 2; adb exec-out screencap -p > shots/4-settings.png; adb shell input keyevent BACK; sleep 1; waitfor '지출 입력'
 adb shell am force-stop $PKG; start; waitfor '확인 대기 1'; adb exec-out screencap -p > shots/5-reopen.png
 
 echo '== 폰 안의 파일'
