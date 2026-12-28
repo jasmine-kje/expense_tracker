@@ -25,6 +25,8 @@ nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swift
 sleep 20; pgrep -f 'qemu|emulator' > /dev/null || { echo '가상 폰이 바로 꺼짐'; exit 1; }
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb shell settings put global window_animation_scale 0
+adb shell settings put global hide_error_dialogs 1
+sleep 40
 adb install "$APK"
 adb shell pm grant $PKG android.permission.RECEIVE_SMS
 adb shell cmd notification allow_listener $PKG/$PKG.PayListener
