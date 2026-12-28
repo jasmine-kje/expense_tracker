@@ -1,0 +1,9 @@
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "달력 가계부 안드로이드 앱",
+  "scripts": { "sync": "cap sync android", "test": "node test/app.test.mjs" },
+  "dependencies": { "@capacitor/android": "8.7.2", "@capacitor/core": "8.7.2" },
+  "devDependencies": { "@capacitor/cli": "8.7.2" }
+}

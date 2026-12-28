@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">달력 가계부</string>
+    <string name="title_activity_main">달력 가계부</string>
+    <string name="package_name">io.github.jasminekje.ledger</string>
+    <string name="custom_url_scheme">io.github.jasminekje.ledger</string>
+    <string name="listener_name">달력 가계부 결제 알림 읽기</string>
+</resources>
