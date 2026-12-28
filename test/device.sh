@@ -4,9 +4,9 @@ set -euo pipefail
 APK=$1; PKG=io.github.jasminekje.ledger; DATA=/data/data/$PKG
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p shots "$ANDROID_AVD_HOME"
-show() { command -v convert > /dev/null && [ -s "$1" ] && { echo "IMG $1"; convert "$1" -resize 360x -quality 60 jpg:- | base64 -w 200 | sed "s/^/B64 /"; } || true; }
+show() { [ -s "$1" ] && { echo "IMG $1"; base64 -w 4000 "$1" | sed 's/^/B64 /'; } || true; }
 trap 'c=$?; [ $c = 0 ] || { echo "종료 $c"; tail -25 shots/emulator.txt 2>/dev/null; }; for f in shots/*.png; do show "$f"; done' EXIT
-fail() { echo "실패: $1"; grep -o "text=\"[^\"]\+\"" shots/ui.xml 2>/dev/null | head -40 || true; adb logcat -d -t 400 > shots/logcat.txt || true; adb exec-out screencap -p > shots/fail.png || true; exit 1; }
+fail() { echo "실패: $1"; grep -o "text=\"[^\"]\+\"" shots/ui.xml 2>/dev/null | head -40 || true; echo "앱 상태: $(adb shell pidof $PKG || echo 꺼짐)"; adb logcat -d | grep -E "AndroidRuntime|Capacitor|ActivityTaskManager.*ledger|ActivityManager.*ledger|WindowManager.*ledger" | tail -45 || true; adb exec-out screencap -p > shots/fail.png || true; exit 1; }
 IMG='system-images;android-34;google_apis;x86_64'
 AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
 
@@ -26,6 +26,7 @@ sleep 20; pgrep -f 'qemu|emulator' > /dev/null || { echo '가상 폰이 바로 �
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb shell settings put global window_animation_scale 0
 adb shell settings put global hide_error_dialogs 1
+adb shell wm size 720x1600; adb shell wm density 280
 sleep 40
 adb install "$APK"
 adb shell pm grant $PKG android.permission.RECEIVE_SMS
