@@ -17,6 +17,7 @@ final class Inbox {
     static final String SMS = "sms";
     static final String PAY = "pay";
     static final String MSG = "msg";
+    static final String SHARE = "share";
 
     private static final int MAX = 300;
     private static final int MAX_SEEN = 200;
@@ -71,7 +72,9 @@ final class Inbox {
     }
 
     static void add(Context c, String source, String text, long at) {
-        if (text == null || text.length() > 2000 || !isPayment(source, text)) return;
+        // 직접 공유한 글은 사용자가 고른 것이라 결제 문자인지 가리지 않는다
+        if (text == null || text.trim().isEmpty() || text.length() > 2000) return;
+        if (!SHARE.equals(source) && !isPayment(source, text)) return;
         Runnable notify;
         synchronized (Inbox.class) {
             try {

@@ -36,9 +36,12 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
-      - run: cp android/app/build/outputs/apk/release/app-release.apk ledger-${{ github.run_number }}.apk
+      - run: |
+          for v in basic auto; do cp android/app/build/outputs/apk/$v/release/app-$v-release.apk ledger-$v-${{ github.run_number }}.apk; done
       - name: 설치 파일 보안 점검
-        run: bash test/apk.sh ledger-*.apk
+        run: |
+          bash test/apk.sh ledger-basic-*.apk basic
+          bash test/apk.sh ledger-auto-*.apk auto
       - uses: actions/upload-artifact@v7
         with:
           name: ledger-apk
@@ -49,4 +52,4 @@ jobs:
         run: |
           gh release create "build-${{ github.run_number }}" ledger-*.apk \
             --target "${{ github.sha }}" --title "테스트 ${{ github.run_number }}" \
-            --notes "개인 테스트용 설치 파일"
+            --notes "basic: 민감한 권한 없는 기본판 (문자는 공유나 붙여넣기). auto: 문자·알림 자동 읽기판 (Play 프로텍트가 막을 수 있음)"

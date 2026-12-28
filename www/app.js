@@ -290,7 +290,7 @@ $('pend').onclick=async()=>{await pendLoad();if(!pendL.length||!db||!catsOK)retu
 const pendDrop=async ids=>{await N.ack(ids);await pendLoad()};
 $('smL').onclick=async ev=>{const id=ev.target.dataset?.x;if(!id)return;try{await pendDrop([id])}catch{return}smR=smR.filter(e=>e.pid!==id);smR.length?smDraw(0):$('sm').close()};
 N.onInbox(()=>{pendLoad();stAuto()});pendLoad();
-async function stAuto(){const s=await N.status().catch(()=>({}));for(const[i,k]of[['aSms','sms'],['aNoti','noti']]){const b=$(i).lastElementChild;b.textContent=s[k]?'켜짐':'켜기';b.className=s[k]?'on':''}}
+async function stAuto(){const s=await N.status().catch(()=>({}));$('aAuto').hidden=!s.can;for(const[i,k]of[['aSms','sms'],['aNoti','noti']]){const b=$(i).lastElementChild;b.textContent=s[k]?'켜짐':'켜기';b.className=s[k]?'on':''}}
 $('stA').hidden=!N.onPhone;
 $('aSms').onclick=async()=>{const s=await N.status();if(s.sms)return N.openAppInfo();const x=await N.requestSms();if(!x.sms)N.openAppInfo();stAuto()};
 $('aNoti').onclick=()=>N.openNotificationAccess();$('aInfo').onclick=()=>N.openAppInfo();

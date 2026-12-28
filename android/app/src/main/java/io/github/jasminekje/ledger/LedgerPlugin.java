@@ -114,6 +114,7 @@ public class LedgerPlugin extends Plugin {
 
     private JSObject status() {
         JSObject out = new JSObject();
+        out.put("can", getContext().getResources().getBoolean(R.bool.auto_read));
         out.put("sms", getPermissionState("sms") == PermissionState.GRANTED);
         out.put("noti", NotificationManagerCompat.getEnabledListenerPackages(getContext()).contains(getContext().getPackageName()));
         return out;
