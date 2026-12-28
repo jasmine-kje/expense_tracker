@@ -4,7 +4,9 @@ set -euo pipefail
 APK=$1; PKG=io.github.jasminekje.ledger; DATA=/data/data/$PKG
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p shots "$ANDROID_AVD_HOME"
-fail() { echo "실패: $1"; adb logcat -d -t 400 > shots/logcat.txt || true; adb exec-out screencap -p > shots/fail.png || true; exit 1; }
+show() { command -v convert > /dev/null && [ -s "$1" ] && { echo "IMG $1"; convert "$1" -resize 360x -quality 60 jpg:- | base64 -w 200 | sed "s/^/B64 /"; } || true; }
+trap 'c=$?; [ $c = 0 ] || { echo "종료 $c"; tail -25 shots/emulator.txt 2>/dev/null; }; for f in shots/*.png; do show "$f"; done' EXIT
+fail() { echo "실패: $1"; grep -o "text=\"[^\"]\+\"" shots/ui.xml 2>/dev/null | head -40 || true; adb logcat -d -t 400 > shots/logcat.txt || true; adb exec-out screencap -p > shots/fail.png || true; exit 1; }
 IMG='system-images;android-34;google_apis;x86_64'
 AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
 
@@ -17,8 +19,11 @@ grep -q 'android.permission.INTERNET' shots/permissions.txt && fail '인터넷 �
 echo '== 가상 폰 준비'
 yes | sdkmanager --install "$IMG" emulator > /dev/null || true
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force > /dev/null
+sed -i '/disk.dataPartition.size/d' "$ANDROID_AVD_HOME/t.avd/config.ini"; echo 'disk.dataPartition.size=2048M' >> "$ANDROID_AVD_HOME/t.avd/config.ini"
+df -h / | tail -1; emulator -accel-check || true
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > shots/emulator.txt 2>&1 &
-timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+sleep 20; pgrep -f 'qemu|emulator' > /dev/null || { echo '가상 폰이 바로 꺼짐'; exit 1; }
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb shell settings put global window_animation_scale 0
 adb install "$APK"
 adb shell pm grant $PKG android.permission.RECEIVE_SMS
