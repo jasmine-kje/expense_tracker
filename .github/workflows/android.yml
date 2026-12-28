@@ -47,6 +47,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          grep -m1 '^## ' CHANGELOG.md | grep -q "^## ${{ github.run_number }} " || echo '::warning::CHANGELOG.md 맨 위 번호가 이번 버전과 다릅니다'
+          bash .github/release-notes.sh > notes.md
           gh release create "build-${{ github.run_number }}" ledger-*.apk \
             --target "${{ github.sha }}" --title "테스트 ${{ github.run_number }}" \
-            --notes "개인 테스트용 설치 파일"
+            --notes-file notes.md
