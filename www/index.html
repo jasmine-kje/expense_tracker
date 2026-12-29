@@ -106,7 +106,7 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
     </div>
   </div>
   <section class="pane" id="t-list" hidden><div class="hd"><h2 id="lsT"></h2><button id="csv" class="sec" hidden>CSV 저장</button></div><div id="ls"></div></section>
-  <section class="pane" id="t-pie" hidden><div class="hd"><h2 id="piT"></h2></div><div id="pie"></div><div id="piL"></div></section>
+  <section class="pane" id="t-pie" hidden><div class="hd"><h2 id="piT"></h2></div><div class="chips wrap" id="piM" role="group" aria-label="차트 기준" style="margin-top:12px" hidden></div><div id="pie"></div><div id="piL"></div></section>
   <section class="pane" id="t-bud" hidden><div class="hd"><h2 id="bdT"></h2><button type="button" class="sec" id="bdP">지난달 예산 가져오기</button></div>
     <p class="tip">금액을 적으면 바로 저장돼요. “30만”처럼 적어도 되고, 큰 카테고리를 비워두면 세부 예산을 더한 값이 예산이 돼요.</p>
     <p id="bdS" role="status" style="font-weight:700"></p><form id="bdF" autocomplete="off"><div id="bdL"></div></form></section>
@@ -126,12 +126,12 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
     <fieldset><legend>테마 색상</legend><div class="chips wrap" id="stC"></div></fieldset>
     <fieldset><legend>바탕색</legend><div class="chips wrap" id="stM"></div></fieldset></details>
   <details class="sec2" id="stA"><summary>결제 문자 넣기</summary>
-    <p class="tip">메시지 앱에서 결제 문자를 길게 누르고 ‘공유’ → ‘달력 가계부’를 고르면 ‘확인 대기’에 들어와요.</p>
+    <p class="tip">메시지 앱에서 결제 문자를 길게 누르고 ‘공유’ → ‘달력 가계부’를 고르면 앱이 열리면서 바로 확인 창이 떠요.</p>
     <div id="aAuto" hidden>
     <p style="margin-top:14px">자동으로 읽기</p>
     <button type="button" class="set" id="aSms" role="switch" aria-checked="false"><span>카드 문자<small></small></span><i></i></button>
     <button type="button" class="set" id="aNoti" role="switch" aria-checked="false"><span>삼성페이·카드·메시지 앱 알림<small></small></span><i></i></button>
-    <p class="tip">처음에는 꺼져 있어요. 켜면 폰의 권한 화면이 열리고, 허용된 게 확인되면 켜져요. 켠 뒤에 온 것부터 읽어요.</p>
+    <p class="tip">처음에는 꺼져 있어요. 켜면 폰의 권한 화면이 열리고, 허용된 게 확인되면 켜져요. 켠 뒤에 온 것부터 읽어요. 앱을 열면 읽은 결제를 하나씩 확인받고, 넣기를 눌러야 기록돼요.</p>
     <p class="tip" id="aLast" hidden></p>
     <p class="tip">권한 스위치가 흐리게 보이거나 ‘제한된 설정’이라고 나오면 <button type="button" id="aInfo">앱 정보</button>를 열고 오른쪽 위 점 세 개에서 ‘제한된 설정 허용’을 누른 다음 다시 켜세요.</p></div></details>
   <details class="sec2" id="sBack"><summary>백업과 가져오기</summary>
@@ -141,7 +141,14 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
       <p class="tip">파일 고르는 화면이 열리면 왼쪽 위 메뉴(≡)에서 ‘드라이브’를 고르세요. 드라이브가 안 보이면 구글 드라이브 앱을 설치하고 로그인하세요. 백업 파일은 암호화되지 않으니 다른 사람과 공유하지 마세요.</p></div>
     <div class="card"><b>파일로 옮기기</b><div class="chips wrap"><button type="button" id="outAll">파일로 백업</button><button type="button" id="inAll">백업 파일 가져오기</button><button type="button" id="inCsv">CSV 가져오기</button></div>
       <p class="tip">기록은 이 폰에만 있어요. 앱을 지우면 함께 사라지니 드라이브나 파일로 백업해 두세요.</p></div>
-    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></details></section>
+    <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></details>
+  <details class="sec2" id="sRule"><summary>카테고리 자동 분류</summary>
+    <p class="tip">결제 문자나 알림을 읽을 때 쓰는 규칙이에요. 위에 있는 규칙부터 맞춰보고, 세부를 ‘자동’으로 두면 구매처와 전에 고른 기록을 보고 골라요.</p>
+    <div id="ruL"></div>
+    <div class="chips wrap" id="ruA" style="margin-top:12px"><button type="button" data-t="time">시간 규칙 추가</button><button type="button" data-t="card">카드 규칙 추가</button><button type="button" data-t="shop">사용처 규칙 추가</button><button type="button" data-t="rest">나머지 규칙 추가</button></div></details>
+  <details class="sec2" id="sPay"><summary>지출 방식 구분</summary>
+    <button type="button" class="set" id="pyOn" role="switch" aria-checked="false"><span>지출 방식 구분하기<small>카드, 현금처럼 무엇으로 냈는지도 적어요</small></span><i></i></button>
+    <div id="pyB" hidden><p class="tip">이름에 카드사를 넣으면(예: 신한카드) 결제 문자를 읽을 때 자동으로 골라요. 카드가 여러 장이면 뒤 4자리도 적으세요(예: 신한카드 3434).</p><div id="pyL"></div><button type="button" class="sec" id="pyA" style="margin-top:10px">지출 방식 추가</button></div></details></section>
 </div></main>
 <style>
 #add{position:fixed;right:max(16px,calc((100% - 1160px)/2));bottom:calc(18px + var(--sb));height:54px;padding:0 22px;border-radius:27px;box-shadow:0 4px 14px #2d264040;z-index:4}
@@ -160,7 +167,11 @@ label{display:grid;gap:4px;font-size:calc(14px*var(--z,1));color:var(--mute)}lab
 .top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-18px;margin:-18px -18px 0;padding:10px 10px 6px 18px;background:var(--bg);z-index:2}.top button{width:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft)}
 #toSms{width:auto;padding:0 14px;display:block;border:1.5px solid var(--mark)}#toSms[hidden]{display:none}
 textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
-.card{background:var(--soft);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:8px}.card>b{font-weight:400;font-size:calc(17px*var(--z,1))}.card .chips button{background:var(--bg)}.set{display:flex;justify-content:space-between;align-items:center;width:100%;border-bottom:1px solid var(--line)}.set{min-height:58px;text-align:start}.set small{display:block;font-size:calc(14px*var(--z,1));color:var(--mute)}.set i{flex:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}.set i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}.set[aria-checked=true] i{background:var(--pri)}.set[aria-checked=true] i::after{transform:translateX(22px)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
+#ed .act{position:sticky;bottom:-18px;background:var(--bg);margin:0 -18px -18px;padding:10px 18px 18px;z-index:2;flex-wrap:wrap}.ub{display:grid;gap:12px}.ub.two{gap:10px}#eI{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:4px;font-size:calc(15px*var(--z,1))}#eI .w{color:var(--red)}#eI summary{min-height:32px;display:flex;align-items:center;color:var(--mute)}#eI pre{white-space:pre-wrap;margin:0;font:inherit;color:var(--mute);overflow-wrap:anywhere}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.rl .bt{text-align:start}.rl .bt small{display:block;color:var(--mute);font-size:calc(14px*var(--z,1))}.rl.off .bt{opacity:.45}.rl .up{width:40px}
+.py{display:flex;gap:6px;align-items:center;padding:4px 0}.py .up{width:40px;flex:none}.py .x{flex:none;color:var(--red);padding:0 8px}
+.set{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;text-align:start;border-bottom:1px solid var(--line)}.set small{display:block;font-size:calc(14px*var(--z,1));color:var(--mute)}.set i,.rl i{flex:none;display:block;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}.set i::after,.rl i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}[aria-checked=true]>i{background:var(--pri)}[aria-checked=true]>i::after{transform:translateX(22px)}
+.card{background:var(--soft);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:8px}.card>b{font-weight:400;font-size:calc(17px*var(--z,1))}.card .chips button{background:var(--bg)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
 .sr{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.sr.off>:not(.chk){opacity:.45}.sr .w{color:var(--red);font-size:calc(14px*var(--z,1))}.sr .chk b{font-weight:400}
 #t-set fieldset{margin-top:18px}#t-set fieldset:first-of-type{margin-top:12px}#t-set legend{font-size:calc(15px*var(--z,1));color:var(--ink);padding-bottom:8px}.sample{background:var(--y);border-radius:14px;padding:18px;margin-top:14px;font-size:calc(18px*var(--z,1))}.sample b{color:var(--pri)}.me{display:flex;align-items:center;gap:14px;background:var(--y);border-radius:18px;padding:18px;margin-top:14px}#meF{font-size:calc(44px*var(--z,1));line-height:1.1}.me b{font-size:calc(20px*var(--z,1));font-weight:400}.me p{color:var(--mute);font-size:calc(15px*var(--z,1))}
 .sec2{border-bottom:1px solid var(--line);padding:4px 0}.sec2[open]{padding-bottom:18px}.sec2 summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:calc(17px*var(--z,1))}.sec2 summary::-webkit-details-marker{display:none}.sec2 summary::after{content:'›';font-size:24px;color:var(--mute);transition:transform .15s}.sec2[open] summary::after{transform:rotate(90deg)}#stP button{font-size:26px;padding:0 10px}
@@ -177,25 +188,41 @@ textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12p
 
 <dialog id="ed" aria-labelledby="edT"><form id="edF" autocomplete="off">
   <div class="top"><h2 id="edT">내역</h2><button type="button" id="toSms">문자로 입력</button></div>
+  <div id="eI" hidden></div>
   <div class="chips wrap" id="eK" role="group" aria-label="구분"></div>
   <fieldset id="ofB"><legend>자주 쓰는 내역</legend><div class="chips wrap" id="often"></div></fieldset>
   <fieldset><legend>큰 카테고리</legend><div class="chips wrap" id="eC"></div></fieldset>
   <fieldset id="eSB"><legend>세부 카테고리</legend><div class="chips wrap" id="eS"></div></fieldset>
   <label>목록에 보일 이름<input id="eM" maxlength="60" placeholder="예: 스타벅스"></label>
   <div class="two"><label>금액<input id="eA" placeholder="예: 5600"></label><label>날짜<input id="eD" type="date"></label></div>
+  <fieldset id="eWB"><legend>지출 방식</legend><div class="chips wrap" id="eW"></div></fieldset>
   <label class="chk" id="eRl"><input type="checkbox" id="eR">매달 반복되는 소득으로 바꾸기</label>
   <p id="eH" class="tip" style="margin:0" hidden>매달 반복되는 소득이에요. 여기서 고치거나 지우면 이 달에만 적용돼요. 매달 금액은 소득 탭에서 바꿔요.</p>
   <p id="eErr" role="alert" style="color:var(--red)" hidden></p>
-  <div class="act"><button type="button" class="del" id="eX">삭제</button><button type="button" class="sec" id="eN">취소</button><button class="sec" id="eG" value="more">계속 입력</button><button class="pri" id="eOk">저장</button></div>
+  <div class="act"><button type="button" class="del" id="eX">삭제</button><button type="button" class="del" id="eSkip" hidden>기록 안 함</button><button type="button" class="sec" id="eLater" hidden>나중에</button><button type="button" class="sec" id="eN">취소</button><button class="sec" id="eG" value="more">계속 입력</button><button class="pri" id="eOk">저장</button></div>
 </form></dialog>
 <dialog id="dd" aria-labelledby="ddT"><div class="hd"><h2 id="ddT"></h2><b id="ddS"></b></div><div id="ddL"></div>
   <div class="act" style="margin-top:14px"><button type="button" class="sec" id="ddN">닫기</button><button type="button" class="pri" id="ddA">이 날짜에 입력</button></div></dialog>
 <dialog id="sm" aria-labelledby="smT"><form id="smF" autocomplete="off">
   <div class="top"><h2 id="smT">문자로 입력</h2><button type="button" id="smQ" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
-  <label id="smB">카드 결제 문자를 복사해서 붙여넣으세요. 여러 개도 돼요.<textarea id="smX" placeholder="[Web발신]&#10;OO카드 승인&#10;12,000원 일시불&#10;12/28 14:05&#10;스타벅스"></textarea></label>
-  <p class="tip" id="smN" style="margin:0">문자 원문은 저장하지 않아요. 확인하고 넣은 내역만 남아요.</p>
+  <label>카드 결제 문자를 복사해서 붙여넣으세요. 여러 개도 돼요.<textarea id="smX" placeholder="[Web발신]&#10;OO카드 승인&#10;12,000원 일시불&#10;12/28 14:05&#10;스타벅스"></textarea></label>
+  <p class="tip" style="margin:0">문자 원문은 저장하지 않아요. 확인하고 넣은 내역만 남아요.</p>
   <div id="smL"></div><p id="smE" role="alert" style="color:var(--red)" hidden></p>
   <div class="act"><button class="pri" id="smS" hidden>넣기</button></div>
+</form></dialog>
+<dialog id="ru" aria-labelledby="ruT"><form id="ruF" autocomplete="off">
+  <h2 id="ruT">분류 규칙</h2>
+  <label>나누는 기준<select id="uT"><option value="time">시간</option><option value="card">카드</option><option value="shop">사용처</option><option value="rest">나머지 전부</option></select></label>
+  <div id="uTime" class="ub"><label>요일<select id="uDay"><option value="wd">평일 (월~금)</option><option value="we">주말 (토·일)</option><option value="all">매일</option><option value="pick">요일 직접 고르기</option></select></label>
+    <div class="chips wrap" id="uDows" role="group" aria-label="요일"></div>
+    <label class="chk"><input type="checkbox" id="uAll">하루 종일</label>
+    <div class="two" id="uHm"><label>몇 시부터<select id="uFrom"></select></label><label>몇 시까지<select id="uTo"></select></label></div></div>
+  <div id="uCard" class="ub two"><label>카드사<select id="uIss"></select></label><label>카드 뒤 4자리 (선택)<input id="uNo" inputmode="numeric" maxlength="4" placeholder="예: 3434"></label></div>
+  <div id="uShop" class="ub"><label>사용처<select id="uKind"></select></label><label id="uNameW">가게 이름에 들어간 말<input id="uName" maxlength="30" placeholder="예: 다이소"></label></div>
+  <div class="two"><label>큰 카테고리<select id="uC"></select></label><label>세부 카테고리<select id="uS"></select></label></div>
+  <p class="tip" id="uH" style="margin:0"></p>
+  <p id="uE" role="alert" style="color:var(--red)" hidden></p>
+  <div class="act"><button type="button" class="del" id="uX">삭제</button><button type="button" class="sec" id="uN">취소</button><button class="pri">저장</button></div>
 </form></dialog>
 <dialog id="cd" aria-labelledby="cdT"><form id="cdF" autocomplete="off">
   <div class="top"><h2 id="cdT">카테고리 관리</h2><button type="button" id="cdQ" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
