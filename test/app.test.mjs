@@ -6,7 +6,7 @@ const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); asser
 const src = cut("const COL=['", 'const won=') + cut('const okDate=', 'function amount(')
   + "let cats=DEF,learn={},fc='';const cat=id=>cats.find(c=>c.id===id),subOf=(c,s)=>cat(c)?.subs.find(x=>x.id===s);"
   + cut('function guess(', 'const vis=') + cut('const JUNK=', 'let smR=[]')
-  + ';return{readSms,cat,classify,cardOf,wayFor,shopOf,set:o=>{if(o.AR)AR=o.AR;if(o.learn)learn=o.learn;if(o.pay)pay=o.pay}}';
+  + ';return{readSms,cat,classify,cardOf,wayFor,shopOf,set:o=>{if(o.AR)AR=o.AR.map(norm);if(o.learn)learn=o.learn;if(o.pay)pay=o.pay}}';
 const { readSms, cat, classify, cardOf, wayFor, shopOf, set } = new Function(src)();
 const at = new Date(2026, 11, 28, 15).getTime();
 const cases = [
@@ -50,6 +50,13 @@ is('GS25역삼', SAT, '13:00', 'p/p0', c34); is('무신사', MON, '13:00', 'h/',
 set({ AR: [{ ...work, on: false }], learn: { 모르는집: { c: 'l', s: 'l1', n: 3, h: { 'wdd|p|p1': 1, 'wed|l|l1': 2 } } } });
 is('모르는집', MON, '13:00', 'p/p1'); is('모르는집', SAT, '13:00', 'l/l1');
 set({ AR: [T('g', { t: 'rest', c: '없음', s: '' })], learn: {} }); is('스타벅스', MON, '9:00', 'p/p1');
+
+// 조건 함께 쓰기와 금액
+const am = a => ({ ...c34, a });
+set({ AR: [T('m', { day: { k: 'we', dows: [] }, card: c34, amt: { min: 50000, max: 0 }, c: 'h', s: '' }), rest] });
+is('x', SAT, '13:00', 'h/', am(50000)); is('x', SAT, '13:00', 'l/', am(49999)); is('x', MON, '13:00', 'l/', am(90000)); is('x', SAT, '13:00', 'l/', { a: 90000 });
+set({ AR: [rest, T('m', { amt: { min: 10000, max: 20000 }, time: { from: '07:00', to: '18:00' }, c: 'p', s: 'p5' })] });
+is('x', SAT, '13:00', 'p/p5', { a: 20000 }); is('x', SAT, '13:00', 'l/', { a: 20001 }); is('x', SAT, '19:00', 'l/', { a: 15000 });
 
 // 지출 방식
 set({ pay: { on: true, cards: { '삼성|1111': 'y' }, list: [{ id: 'x', name: '신한카드' }, { id: 'x2', name: '신한카드 3434' }, { id: 'y', name: '현금' }] } });

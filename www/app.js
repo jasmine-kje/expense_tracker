@@ -246,30 +246,41 @@ $('pN').oninput=e=>{pref.nick=e.target.value.trim().slice(0,12);$('meN').textCon
 
 // 자동 분류 규칙 설정
 const saveAR=L=>{AR=L;ruDraw();return chain=chain.then(()=>db.doc(`data/users/${uid}/autorules`).set({list:L})).catch(x=>toast(why(x)))};
-const catText=x=>cat(x.c)?em(cat(x.c))+cat(x.c).name+(x.s&&subOf(x.c,x.s)?' › '+subOf(x.c,x.s).name:' · 세부 자동'):'카테고리가 지워졌어요. 눌러서 다시 골라주세요';
-function ruDraw(){$('ruL').innerHTML=arList().map((x,i)=>`<div class="rl${x.on===false?' off':''}"><button type="button" class="bt" data-a="ed" data-i="${esc(x.id)}">${esc(ruleText(x))}<small>→ ${esc(catText(x))}</small></button>${x.t==='rest'||!i?'<span></span>':`<button type="button" class="up" data-a="up" data-i="${esc(x.id)}" aria-label="위로">↑</button>`}<button type="button" data-a="on" data-i="${esc(x.id)}" role="switch" aria-checked="${x.on!==false}" aria-label="${esc(ruleText(x))} 켜기"><i></i></button></div>`).join('')||'<p class="empty">아직 규칙이 없어요. 예: 평일 07:00~18:00 → 내 용돈, 나머지 전부 → 생활비</p>';
-  $('ruA').querySelector('[data-t=rest]').hidden=AR.some(x=>x.t==='rest')}
+const catText=x=>cat(x.c)?em(cat(x.c))+cat(x.c).name+(x.s&&subOf(x.c,x.s)?' › '+subOf(x.c,x.s).name:' · 자동'):'카테고리가 지워졌어요. 눌러서 다시 골라주세요';
+function ruDraw(){$('ruL').innerHTML=arList().map((x,i)=>`<div class="rl${x.on===false?' off':''}"><button type="button" class="bt" data-a="ed" data-i="${esc(x.id)}">${esc(ruleText(x))}<small>→ ${esc(catText(x))}</small></button>${!conds(x)||!i?'<span></span>':`<button type="button" class="up" data-a="up" data-i="${esc(x.id)}" aria-label="위로">↑</button>`}<button type="button" data-a="on" data-i="${esc(x.id)}" role="switch" aria-checked="${x.on!==false}" aria-label="${esc(ruleText(x))} 켜기"><i></i></button></div>`).join('')||'<p class="empty">아직 규칙이 없어요. 예: 평일 + 07:00~18:00 → 내 용돈</p>';}
 $('ruL').onclick=e=>{const b=e.target.closest('button');if(!b||!arOK)return;const x=AR.find(y=>y.id===b.dataset.i);if(!x)return;
   if(b.dataset.a==='ed')ruOpen(x);if(b.dataset.a==='on')saveAR(AR.map(y=>y===x?{...x,on:x.on===false}:y));
   if(b.dataset.a==='up'){const L=arList(),i=L.indexOf(x);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];saveAR(L)}}};
-$('ruA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!arOK||!catsOK){toast('규칙을 아직 불러오는 중이에요.');return}ruOpen({t:b.dataset.t,day:'wd',from:'07:00',to:'18:00',iss:'신한',kind:'conv'})};
+$('ruA').onclick=()=>{if(!arOK||!catsOK){toast('규칙을 아직 불러오는 중이에요.');return}ruOpen({})};
 let uR=null;const oL=(L,v)=>L.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('');
 const HM=Array.from({length:48},(_,i)=>{const t=p2(i>>1)+':'+(i%2?'30':'00');return[t,(i<24?'오전 ':'오후 ')+((i>>1)%12||12)+'시'+(i%2?' 30분':'')]});
-function uShow(){const t=$('uT').value;$('uTime').hidden=t!=='time';$('uCard').hidden=t!=='card';$('uShop').hidden=t!=='shop';$('uDows').hidden=$('uDay').value!=='pick';$('uHm').hidden=$('uAll').checked;$('uNameW').hidden=$('uKind').value!=='name';
-  $('uDows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-v="${i}" aria-pressed="${uR.dows.includes(i)}">${DW[i]}</button>`).join('');
-  $('uH').textContent=t==='time'?($('uAll').checked?'':minOf($('uFrom').value)>minOf($('uTo').value)?'밤을 넘겨 다음 날 아침까지로 봐요.':'끝나는 시각 직전까지예요. 공휴일은 평일로 봐요.'):t==='card'?'문자나 알림에 카드사가 적혀 있을 때 쓰여요.':t==='shop'?($('uKind').value==='name'?'':'잘 알려진 이름과 ‘식당’, ‘약국’ 같은 말로 알아봐요. 못 알아보는 가게는 이름으로 규칙을 만드세요.'):'다른 규칙에 하나도 안 맞을 때만 쓰여요.'}
-const uSubs=v=>$('uS').innerHTML=oL([['','자동 (구매처·기록으로)'],...(cat($('uC').value)?.subs||[]).map(x=>[x.id,lb(x)])],v||'');
-function ruOpen(x){uR={...x,dows:[...(x.dows||[])]};$('ruT').textContent=x.id?'규칙 고치기':'규칙 추가';$('uT').value=x.t;$('uDay').value=x.day||'wd';$('uAll').checked=!!x.all;$('uFrom').innerHTML=oL(HM,x.from||'07:00');$('uTo').innerHTML=oL(HM,x.to||'18:00');
-  $('uIss').innerHTML=oL(ISS.map(y=>[y[0],y[0]]),x.iss||'신한');$('uNo').value=x.no||'';$('uKind').innerHTML=oL([...SHOP.map(y=>[y[0],y[1]]),['name','가게 이름으로 직접']],x.kind||'conv');$('uName').value=x.name||'';
-  const O=cats.filter(c=>!c.inc);$('uC').innerHTML=oL(O.map(c=>[c.id,lb(c)]),cat(x.c)?x.c:O[0]?.id);uSubs(x.s);$('uX').hidden=!x.id;$('uE').hidden=true;uShow();$('ru').showModal()}
-for(const i of['uT','uDay','uAll','uKind','uFrom','uTo'])$(i).onchange=uShow;$('uC').onchange=()=>uSubs('');
-$('uDows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;uR.dows=uR.dows.includes(v)?uR.dows.filter(x=>x!==v):[...uR.dows,v];uShow()};
+const NEW={day:()=>({k:'wd',dows:[1,2,3,4,5]}),time:()=>({from:'07:00',to:'18:00'}),card:()=>({iss:'신한',no:''}),shop:()=>({kind:'conv',name:''}),amt:()=>({min:0,max:0})};
+const uSel=(id,L,v,l)=>`<select id="${id}" aria-label="${l}">${oL(L,v)}</select>`,amtV=n=>n?n.toLocaleString('ko-KR'):'';
+const FORM={
+  day:x=>`<div class="dw">${[1,2,3,4,5,6,0].map(i=>`<button type="button" data-w="${i}" aria-pressed="${dowsOf(x).includes(i)}">${DW[i]}</button>`).join('')}</div>`,
+  time:x=>`<div class="ln">${uSel('uFrom',HM,x.from,'몇 시부터')}<span>~</span>${uSel('uTo',HM,x.to,'몇 시까지')}</div>`,
+  card:x=>`<div class="ln">${uSel('uIss',ISS.map(y=>[y[0],y[0]]),x.iss,'카드사')}<input id="uNo" inputmode="numeric" maxlength="4" value="${esc(x.no)}" placeholder="뒤 4자리 (선택)" aria-label="카드 뒤 4자리"></div>`,
+  shop:x=>uSel('uKind',[...SHOP.map(y=>[y[0],y[1]]),['name','가게 이름으로 직접']],x.kind,'사용처')+(x.kind==='name'?`<input id="uName" maxlength="30" value="${esc(x.name)}" placeholder="가게 이름에 들어간 말 (예: 다이소)" aria-label="가게 이름">`:''),
+  amt:x=>`<div class="ln"><input id="uMin" value="${amtV(x.min)}" placeholder="예: 5만" aria-label="얼마 이상"><span>이상</span></div><div class="ln"><input id="uMax" value="${amtV(x.max)}" placeholder="제한 없음" aria-label="얼마 이하"><span>이하</span></div>`};
+function uPrev(){$('uE').hidden=true;const n=conds(uR);$('uL').hidden=n===1;$('uL').textContent=n?'아래 조건이 모두 맞을 때':'필요한 조건을 누르세요. 조건이 없으면 나머지 전부에 적용돼요.'}
+function uDraw(){$('uC1').innerHTML=CN.filter(([k])=>uR[k]).map(([k,n])=>`<div class="cn" data-k="${k}"><div class="h"><span>${n}</span><button type="button" data-del="${k}" aria-label="${n} 조건 빼기"><svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="bd">${FORM[k](uR[k])}</div></div>`).join('');
+  $('uAdd').innerHTML=CN.filter(([k])=>!uR[k]).map(([k,n])=>`<button type="button" data-add="${k}">+ ${n}</button>`).join('');$('uAdd').hidden=CN.every(([k])=>uR[k]);uPrev()}
+const uSubs=v=>$('uS').innerHTML=oL([['','자동'],...(cat($('uC').value)?.subs||[]).map(x=>[x.id,lb(x)])],v||'');
+function ruOpen(x){uR=structuredClone(x);$('ruT').textContent=x.id?'규칙 고치기':'규칙 추가';const O=cats.filter(c=>!c.inc);$('uC').innerHTML=oL(O.map(c=>[c.id,lb(c)]),cat(x.c)?x.c:O[0]?.id);uSubs(x.s);$('uX').hidden=!x.id;$('uE').hidden=true;uDraw();$('ru').showModal()}
+$('uAdd').onclick=e=>{const k=e.target.closest('button')?.dataset.add;if(k){uR[k]=NEW[k]();uDraw();$('uE').hidden=true}};
+$('uC1').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del){delete uR[b.dataset.del];uDraw();return}
+  const v=+b.dataset.w,L=dowsOf(uR.day),n=L.includes(v)?L.filter(x=>x!==v):[...L,v],is=a=>n.length===a.length&&a.every(x=>n.includes(x));uR.day={k:is([1,2,3,4,5])?'wd':is([0,6])?'we':'pick',dows:n};uDraw();$('uC1').querySelector(`[data-w="${v}"]`).focus()};
+$('uC1').oninput=e=>{const v=e.target.value,i=e.target.id;if(i==='uFrom')uR.time.from=v;if(i==='uTo')uR.time.to=v;if(i==='uIss')uR.card.iss=v;if(i==='uNo')uR.card.no=v.trim();if(i==='uName')uR.shop.name=v.trim();if(i==='uMin')uR.amt.min=amount(v.trim())?.v||0;if(i==='uMax')uR.amt.max=amount(v.trim())?.v||0;
+  if(i==='uKind'){uR.shop.kind=v;uDraw();$('uName')?.focus();return}uPrev()};
+$('uC1').onchange=e=>{const i=e.target.id;if(i==='uMin'||i==='uMax')e.target.value=amtV(uR.amt[i==='uMin'?'min':'max'])};
+$('uC').onchange=()=>uSubs('');
 $('uN').onclick=()=>$('ru').close();$('uX').onclick=()=>{const old=AR;saveAR(AR.filter(x=>x.id!==uR.id));$('ru').close();toast('규칙을 지웠어요',()=>saveAR(old))};
-const addAR=x=>{const o={shop:0,card:1,time:2,rest:3},L=arList(),i=L.findIndex(y=>o[y.t]>=o[x.t]);L.splice(i<0?L.length:i,0,x);return saveAR(L)};
-$('ruF').onsubmit=ev=>{ev.preventDefault();const t=$('uT').value,no=$('uNo').value.trim(),name=$('uName').value.trim(),day=$('uDay').value,kind=$('uKind').value,c=$('uC').value;
-  const bad=!cat(c)?'큰 카테고리를 골라주세요.':t==='time'&&day==='pick'&&!uR.dows.length?'요일을 하나 이상 골라주세요.':t==='card'&&no&&!/^\d{4}$/.test(no)?'카드 뒤 4자리는 숫자 네 개로 적어주세요.':t==='shop'&&kind==='name'&&!name?'가게 이름을 적어주세요.':t==='rest'&&AR.some(x=>x.t==='rest'&&x.id!==uR.id)?'나머지 규칙은 하나만 만들 수 있어요.':'';
+// 조건이 많은(더 구체적인) 규칙을 위에 넣는다
+const addAR=(x,top)=>{const L=arList(),i=top?0:L.findIndex(y=>conds(y)<conds(x));L.splice(i<0?L.length:i,0,x);return saveAR(L)};
+$('ruF').onsubmit=ev=>{ev.preventDefault();const c=$('uC').value,{day,time,card,shop,amt}=uR;
+  const bad=!cat(c)?'큰 카테고리를 골라주세요.':day&&!dowsOf(day).length?'요일을 하나 이상 골라주세요.':time&&time.from===time.to?'시작과 끝 시각을 다르게 골라주세요. 하루 종일이면 시간 조건을 빼면 돼요.':card?.no&&!/^\d{4}$/.test(card.no)?'카드 뒤 4자리는 숫자 네 개로 적어주세요.':shop?.kind==='name'&&!shop.name?'가게 이름을 적어주세요.':amt&&!amt.min&&!amt.max?'금액을 적어주세요.':amt?.min&&amt.max&&amt.min>amt.max?'‘이상’ 금액이 ‘이하’ 금액보다 커요.':!conds(uR)&&AR.some(x=>!conds(x)&&x.id!==uR.id)?'조건 없는 규칙은 하나만 만들 수 있어요. 조건을 추가해주세요.':'';
   $('uE').textContent=bad;$('uE').hidden=!bad;if(bad)return;
-  const x={id:uR.id||nid(),on:uR.on!==false,t,c,s:$('uS').value,...(t==='time'?{day,all:$('uAll').checked,from:$('uFrom').value,to:$('uTo').value,...(day==='pick'?{dows:uR.dows}:{})}:t==='card'?{iss:$('uIss').value,no}:t==='shop'?{kind,...(kind==='name'?{name}:{})}:{})};
+  const x={id:uR.id||nid(),on:uR.on!==false,c,s:$('uS').value};for(const[k]of CN)if(uR[k])x[k]=uR[k];
   uR.id?saveAR(AR.map(y=>y.id===x.id?x:y)):addAR(x);$('ru').close();toast('규칙을 저장했어요')};
 
 // 지출 방식 설정
@@ -308,16 +319,22 @@ const SHOP=[['conv','편의점','gs25,cu,씨유,세븐일레븐,이마트24,미�
 const shopOf=m=>{const k=m.toLowerCase();return SHOP.find(([,,w])=>w.split(',').some(x=>/^[a-z]{2}$/.test(x)?new RegExp('(^|[^a-z])'+x+'(?![a-z])').test(k):k.includes(x)))?.[0]||''};
 const dowOf=d=>{const[y,m,a]=d.split('-').map(Number);return new Date(y,m-1,a).getDay()},minOf=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
 const ctxOf=(d,tm)=>{const w=dowOf(d),n=minOf(tm);return(w%6?'wd':'we')+(n===null?'':n>=420&&n<1080?'d':'n')};
-const dowsOf=x=>x.day==='wd'?[1,2,3,4,5]:x.day==='we'?[0,6]:x.day==='pick'?x.dows||[]:[0,1,2,3,4,5,6];
+// 14 버전까지는 규칙마다 조건이 하나였다
+const norm=x=>{if(!x.t)return x;const{id,on,c,s}=x,o={id,on,c,s};if(x.t==='time'){if(x.day!=='all')o.day={k:x.day,dows:x.dows||[]};if(!x.all&&x.from!==x.to)o.time={from:x.from,to:x.to}}if(x.t==='card')o.card={iss:x.iss,no:x.no||''};if(x.t==='shop')o.shop={kind:x.kind,name:x.name||''};return o};
+const CN=[['day','요일'],['time','시간'],['card','카드'],['shop','사용처'],['amt','금액']],conds=x=>CN.filter(([k])=>x[k]).length;
+const dowsOf=x=>x.k==='wd'?[1,2,3,4,5]:x.k==='we'?[0,6]:x.dows||[];
 function hitRule(x,e){
-  if(x.t==='rest')return true;
-  if(x.t==='card')return!!e.iss&&x.iss===e.iss&&(!x.no||x.no===e.no);
-  if(x.t==='shop')return x.kind==='name'?!!x.name&&e.m.toLowerCase().includes(x.name.toLowerCase()):!!e.m&&shopOf(e.m)===x.kind;
-  if(!dowsOf(x).includes(dowOf(e.d)))return false;if(x.all||x.from===x.to)return true;
-  const n=minOf(e.tm),a=minOf(x.from),b=minOf(x.to);return n!==null&&(a<b?n>=a&&n<b:n>=a||n<b);
+  if(x.day&&!dowsOf(x.day).includes(dowOf(e.d)))return false;
+  if(x.time){const n=minOf(e.tm),a=minOf(x.time.from),b=minOf(x.time.to);if(n===null||!(a<b?n>=a&&n<b:n>=a||n<b))return false}
+  if(x.card&&!(e.iss&&x.card.iss===e.iss&&(!x.card.no||x.card.no===e.no)))return false;
+  if(x.shop&&!(e.m&&(x.shop.kind==='name'?e.m.toLowerCase().includes(x.shop.name.toLowerCase()):shopOf(e.m)===x.shop.kind)))return false;
+  if(x.amt&&!(e.a>0&&e.a>=(x.amt.min||0)&&e.a<=(x.amt.max||Infinity)))return false;
+  return true;
 }
-const arList=()=>[...AR.filter(x=>x.t!=='rest'),...AR.filter(x=>x.t==='rest')];
-const DW='일월화수목금토',ruleText=x=>x.t==='rest'?'나머지 전부':x.t==='card'?(/뱅크|토스/.test(x.iss)?x.iss:x.iss+'카드')+(x.no?` ${x.no}`:''):x.t==='shop'?(x.kind==='name'?`‘${x.name}’`:SHOP.find(y=>y[0]===x.kind)?.[1]||''):({wd:'평일',we:'주말',all:'매일',pick:dowsOf(x).map(i=>DW[i]).join('·')})[x.day]+' '+(x.all||x.from===x.to?'하루 종일':x.from+'~'+x.to);
+const arList=()=>[...AR.filter(conds),...AR.filter(x=>!conds(x))];
+const DW='일월화수목금토',big1=n=>n%1e4?won(n):(n/1e4).toLocaleString('ko-KR')+'만원';
+const condText={day:x=>({wd:'평일',we:'주말'})[x.k]||[1,2,3,4,5,6,0].filter(i=>x.dows.includes(i)).map(i=>DW[i]).join('·')+'요일',time:x=>x.from+'~'+x.to,card:x=>(/뱅크|토스/.test(x.iss)?x.iss:x.iss+'카드')+(x.no?` ${x.no}`:''),shop:x=>x.kind==='name'?`‘${x.name}’`:SHOP.find(y=>y[0]===x.kind)?.[1]||'',amt:x=>x.min&&x.max?big1(x.min)+'~'+big1(x.max):x.min?big1(x.min)+' 이상':big1(x.max)+' 이하'};
+const ruleText=x=>CN.filter(([k])=>x[k]).map(([k])=>condText[k](x[k])).join(' + ')||'나머지 전부';
 // 큰 카테고리가 달라도 비슷한 뜻의 세부로 이어준다
 const EQ={p0:['l1'],l1:['p0'],l0:['p0'],p1:['l1'],l2:['p2'],l3:['p2'],p2:['l2'],p3:['l4'],l4:['p3'],p4:['l5'],l5:['p4']};
 function learnt(m,ctx,big){
@@ -348,7 +365,7 @@ function readSms(text,at){
     let q=t;for(const j of JUNK)q=q.replace(j,'\n');
     const L=q.split('\n').map(x=>x.replace(/^[\s,.:()\-]+|[\s,.:(\-]+$/g,'').trim()).filter(x=>/[가-힣A-Za-z]{2}/.test(x)),m=L.sort((x,y)=>y.length-x.length)[0]||'';
     const k=/입금/.test(u)&&!/출금/.test(u)?'in':'out',tm=u.match(/\d{1,2}:\d{2}/)?.[0]||(at&&iso(now)===d?p2(now.getHours())+':'+p2(now.getMinutes()):''),cd=cardOf(t),nm=m.slice(0,60);
-    out.push({d,a:v,m:learn[nm.toLowerCase()]?.nm||nm,m0:nm,k,tm,iss:cd.iss,card4:cd.no,w:k==='out'?wayFor(cd.iss,cd.no):'',...classify({m:nm,k,d,tm,...cd}),no:/취소/.test(t)?'취소 문자예요. 이미 넣은 원래 내역이 있으면 지워주세요.':/거절|한도초과/.test(t)?'승인되지 않은 결제예요.':''})}
+    out.push({d,a:v,m:learn[nm.toLowerCase()]?.nm||nm,m0:nm,k,tm,iss:cd.iss,card4:cd.no,w:k==='out'?wayFor(cd.iss,cd.no):'',...classify({m:nm,k,d,tm,a:v,...cd}),no:/취소/.test(t)?'취소 문자예요. 이미 넣은 원래 내역이 있으면 지워주세요.':/거절|한도초과/.test(t)?'승인되지 않은 결제예요.':''})}
   return{out,miss};
 }
 let smR=[],smN=0;
@@ -375,7 +392,7 @@ function pendRows(){const G=[];
     const o=e.a&&!e.no&&G.find(o=>o.a===e.a&&o.k===e.k&&!o.warn&&!o.srcs.includes(p.src)&&Math.abs(o.at-e.at)<6e5&&(o.srcs.includes('pay')||p.src==='pay'||!o.m0||!e.m0||o.m0===e.m0));
     if(!o){G.push({...e,warn:x.no||''});continue}
     if(!o.m0&&e.m0){o.m=e.m;o.m0=e.m0}if(!o.iss&&e.iss){o.iss=e.iss;o.card4=e.card4}o.w||=e.w;o.pids.push(p.id);o.raw.push(p.text);o.srcs.push(p.src);
-    Object.assign(o,classify({m:o.m0,k:o.k,d:o.d,tm:o.tm,iss:o.iss,no:o.card4}))}
+    Object.assign(o,classify({m:o.m0,k:o.k,d:o.d,tm:o.tm,a:o.a,iss:o.iss,no:o.card4}))}
   return G}
 // 앱을 열면 읽은 결제를 오래된 것부터 하나씩 확인받는다. 다 처리하거나 '나중에'를 눌러야 닫힌다
 async function review(ask){
@@ -394,11 +411,11 @@ async function rvDone(e,x){rvSaved++;
   if(pay.on&&x.w&&e.iss&&x.k!=='in'){const k=e.iss+'|'+(e.card4||'');if(pay.cards[k]!==x.w)savePay({...pay,cards:{...pay.cards,[k]:x.w}})}
   // 규칙과 다르게 같은 선택을 두 번 하면 그 가게를 예외로 둘지 묻는다
   if(e.rule&&e.m0&&x.k!=='in'&&(x.c!==e.c||(e.fix&&x.s!==e.s))){const k=e.m0.toLowerCase(),L=learn[k],v=x.c+'|'+(x.s||''),n=L?.ov?.v===v?L.ov.n+1:1;if(L){learn={...learn,[k]:{...L,ov:{v,n}}};const M=learn;chain=chain.then(()=>db.doc(`data/users/${uid}/learn`).set({map:M})).catch(()=>{})}
-    if(n>=2&&!AR.some(y=>y.t==='shop'&&y.kind==='name'&&k.includes(y.name.toLowerCase())))rvAsk={name:e.m0.slice(0,30),c:x.c,s:x.s||''}}
+    if(n>=2&&!AR.some(y=>conds(y)===1&&y.shop?.kind==='name'&&k.includes(y.shop.name.toLowerCase())))rvAsk={name:e.m0.slice(0,30),c:x.c,s:x.s||''}}
   await rvNext(e)}
 function rvClose(){rvOn=false;RQ=[];if(draft?.rv)draft.rv.hold=false;$('ed').close();pendLoad();draw()}
 function rvEnd(){const n=rvSaved,q=rvAsk;rvClose();
-  if(q)toast(`‘${q.name}’은(는) 앞으로 ${path(q.c,q.s)}(으)로 넣을까요?`,()=>addAR({id:nid(),on:true,t:'shop',kind:'name',name:q.name,c:q.c,s:q.s}).then(()=>toast('사용처 규칙으로 추가했어요')),'네');
+  if(q)toast(`‘${q.name}’은(는) 앞으로 ${path(q.c,q.s)}(으)로 넣을까요?`,()=>addAR({id:nid(),on:true,shop:{kind:'name',name:q.name},c:q.c,s:q.s},true).then(()=>toast('사용처 규칙으로 추가했어요')),'네');
   else toast(n?n+'건 넣었어요':'확인을 마쳤어요')}
 $('eLater').onclick=()=>{if(saving)return;rvClose();toast('‘확인 대기’에 남겨뒀어요')};
 // 실수로 지우지 않게 두 번 눌러야 버린다
@@ -539,7 +556,7 @@ async function start(st){
   db.doc(`data/users/${uid}/prefs`).onSnapshot(s=>{const v=s.data();if(v&&!s.metadata.hasPendingWrites&&document.activeElement!==$('pN')&&['mode','z','font','tone','face','nick'].some(k=>v[k]!==undefined&&v[k]!==pref[k])){applyPref(v);try{localStorage.setItem('pref',JSON.stringify(pref))}catch{}draw()}},()=>{});
   db.doc(`data/users/${uid}/learn`).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;if(s.data()?.map)learn=Object.fromEntries(Object.entries(s.data().map).map(([k,x])=>[k,mig(x)]));if(!s.metadata.fromCache)learnOK=true;if(draft)oftenDraw()},()=>{});
   db.doc(`data/users/${uid}/recur`).onSnapshot(s=>{const L=s.data()?.list;rules=Array.isArray(L)?L.filter(x=>Array.isArray(x.v)&&x.from):[];if(!s.metadata.fromCache)recOK=true;build();draw()},()=>{});
-  db.doc(`data/users/${uid}/autorules`).onSnapshot(s=>{const L=s.data()?.list;AR=Array.isArray(L)?L.filter(x=>x&&['time','card','shop','rest'].includes(x.t)):[];if(!s.metadata.fromCache)arOK=true;ruDraw()},()=>{});
+  db.doc(`data/users/${uid}/autorules`).onSnapshot(s=>{const L=s.data()?.list;AR=Array.isArray(L)?L.filter(x=>x?.id&&x.c).map(norm):[];if(!s.metadata.fromCache)arOK=true;ruDraw()},()=>{});
   db.doc(`data/users/${uid}/pay`).onSnapshot(s=>{const p=s.data();pay={on:!!p?.on,list:Array.isArray(p?.list)?p.list.filter(x=>x?.id&&typeof x.name==='string'):[],cards:p?.cards||{}};if(!s.metadata.fromCache)payOK=true;pyDraw();draw()},()=>{});
   watch();
   if(st?.draft){openEd(st.draft);$('eM').value=st.ev[0];$('eA').value=st.ev[1];$('eD').value=st.ev[2]}
