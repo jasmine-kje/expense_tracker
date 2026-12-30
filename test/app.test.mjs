@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../www/app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert(i >= 0 && j > i, a); return html.slice(i, j); };
 const brands = readFileSync(new URL('../www/brands.js', import.meta.url), 'utf8');
-const src = brands + cut("const COL=['", 'const won=') + cut('const okDate=', 'function amount(')
+const src = brands + cut("const COL=['", 'const won=') + cut('const hm=', 'function amount(')
   + "let cats=DEF,learn={},fc='';const cat=id=>cats.find(c=>c.id===id),subOf=(c,s)=>cat(c)?.subs.find(x=>x.id===s);"
   + cut('function guess(', 'const vis=') + cut('const JUNK=', 'let smR=[]')
   + ';return{readSms,cat,classify,cardOf,wayFor,shopOf,learnAll,sub:(c,s)=>subOf(c,s)?.name,set:o=>{if(o.cats)cats=o.cats;if(o.hab)hab={off:[],...o.hab};if(o.AR)AR=o.AR.map(norm);if(o.learn)learn=o.learn;if(o.pay)pay=o.pay}}';
@@ -90,4 +90,9 @@ assert.deepEqual(R.repDays({ f: 'm', day: 5, start: '2026-12-05' }, '2026-11'), 
 assert.deepEqual(R.repDays({ f: 'y', mon: 2, day: 29, start: '2028-02-29' }, '2029-02'), ['2029-02-28']);
 assert.equal(R.repNext({ f: 'y', mon: 3, day: 1, start: '2026-03-01' }, '2026-03-01'), '2027-03-01');
 assert.equal(R.repNext({ f: 'm', day: 5, start: '2026-03-05', until: '2026-04-05' }, '2026-04-05'), null);
+// 시간
+assert.equal(readSms('신한카드(1234)승인 9,000원 12/28 14:05 택시', at).out[0].tm, '14:05');
+assert.equal(readSms('신한카드(1234)승인 9,000원 12/28 오후 2:05 택시', at).out[0].tm, '14:05');
+assert.equal(readSms('₩2,000 결제 완료\n주식회사 아성다이소', at).out[0].tm, '15:00');
+assert.equal(readSms('신한카드(1234)승인 9,000원 12/27 택시', at).out[0].tm, '');
 console.log('문자 해석, 자동 분류 시험 통과');
