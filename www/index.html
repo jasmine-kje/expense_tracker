@@ -143,9 +143,13 @@ main{flex:1;overflow-y:auto;container-type:size}.body{padding:4px max(8px,calc((
       <p class="tip">기록은 이 폰에만 있어요. 앱을 지우면 함께 사라지니 드라이브나 파일로 백업해 두세요.</p></div>
     <input type="file" id="fCsv" accept="*/*" hidden><input type="file" id="fAll" accept="*/*" hidden></details>
   <details class="sec2" id="sRule"><summary>카테고리 자동 분류</summary>
-    <p class="tip">결제 문자나 알림을 읽을 때 쓰는 규칙이에요. 위에 있는 규칙부터 맞춰보고, 세부를 ‘자동’으로 두면 구매처와 전에 고른 기록을 보고 골라요.</p>
+    <p class="tip">결제 문자나 알림을 읽을 때 쓰는 규칙이에요. 위에 있는 규칙부터 맞춰보고, 세부를 ‘자동’으로 두면 내 사용 패턴과 상호명을 보고 골라요.</p>
     <div id="ruL"></div>
-    <button type="button" class="sec" id="ruA" style="margin-top:12px">규칙 추가</button></details>
+    <button type="button" class="sec" id="ruA" style="margin-top:12px">규칙 추가</button>
+    <div class="card"><b>내 사용 패턴</b><p id="haS"></p>
+      <p class="tip" style="margin:0">넣은 지출을 하루에 한 번, 또는 새 기록이 열 건 쌓일 때마다 다시 세어 분류 규칙을 고쳐요. 위에서 만든 규칙이 항상 먼저예요.</p>
+      <details><summary>배운 규칙 보기</summary><div id="haL"></div></details>
+      <div class="chips wrap"><button type="button" id="haU">지금 다시 배우기</button><button type="button" id="haR" hidden>뺀 규칙 되돌리기</button></div></div></details>
   <details class="sec2" id="sPay"><summary>지출 방식 구분</summary>
     <button type="button" class="set" id="pyOn" role="switch" aria-checked="false"><span>지출 방식 구분하기<small>카드, 현금처럼 무엇으로 냈는지도 적어요</small></span><i></i></button>
     <div id="pyB" hidden><p class="tip">이름에 카드사를 넣으면(예: 신한카드) 결제 문자를 읽을 때 자동으로 골라요. 카드가 여러 장이면 뒤 4자리도 적으세요(예: 신한카드 3434).</p><div id="pyL"></div><button type="button" class="sec" id="pyA" style="margin-top:10px">지출 방식 추가</button></div></details></section>
@@ -169,9 +173,9 @@ label{display:grid;gap:4px;font-size:calc(14px*var(--z,1));color:var(--mute)}lab
 textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
 #ed .act,#ru .act{position:sticky;bottom:-18px;background:var(--bg);margin:0 -18px -18px;padding:10px 18px 18px;z-index:2;flex-wrap:wrap}.cn{background:var(--soft);border-radius:12px;padding:6px 6px 12px 14px;margin-bottom:8px;display:grid;gap:6px}.cn .h{display:flex;justify-content:space-between;align-items:center;font-size:calc(15px*var(--z,1))}.cn .h button{width:44px;display:grid;place-items:center;color:var(--mute)}.cn .bd{display:grid;gap:8px;padding-right:8px}.cn .ln{display:flex;align-items:center;gap:8px}.cn .ln>*{flex:1}.cn .ln>span{flex:none}.cn .dw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cn .dw button{border-radius:10px;border:1px solid var(--line);background:var(--bg)}.cn .dw button[aria-pressed=true]{background:var(--pri);color:var(--on)}
 #uAdd button{border-style:dashed}
-#eI{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:4px;font-size:calc(15px*var(--z,1))}#eI .w{color:var(--red)}#eI summary{min-height:32px;display:flex;align-items:center;color:var(--mute)}#eI pre{white-space:pre-wrap;margin:0;font:inherit;color:var(--mute);overflow-wrap:anywhere}
+#eI{background:var(--soft);border-radius:12px;padding:2px 14px;font-size:calc(15px*var(--z,1))}#eI summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;color:var(--mute)}#eI summary::-webkit-details-marker{display:none}#eI summary::after{content:'›';font-size:22px;transition:transform .15s}#eI[open] summary::after{transform:rotate(90deg)}#eIb{display:grid;gap:8px;padding-bottom:12px;color:var(--mute)}#eWn{color:var(--red);font-size:calc(15px*var(--z,1))}#eRp{display:grid;gap:10px}#eRp[hidden]{display:none}#eRp .set{border:0;border-top:1px solid var(--line)}#eI pre{white-space:pre-wrap;margin:0;font:inherit;color:var(--mute);overflow-wrap:anywhere}
 .rl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.rl .bt{text-align:start}.rl .bt small{display:block;color:var(--mute);font-size:calc(14px*var(--z,1))}.rl.off .bt{opacity:.45}.rl .up{width:40px}
-.py{display:flex;gap:6px;align-items:center;padding:4px 0}.py .up{width:40px;flex:none}.py .x{flex:none;color:var(--red);padding:0 8px}
+.py{display:flex;gap:6px;align-items:center;padding:4px 0}.py>span{flex:1}.py small{display:block;color:var(--mute);font-size:calc(14px*var(--z,1))}.py .up{width:40px;flex:none}.py .x{flex:none;color:var(--red);padding:0 8px}
 .set{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;text-align:start;border-bottom:1px solid var(--line)}.set small{display:block;font-size:calc(14px*var(--z,1));color:var(--mute)}.set i,.rl i{flex:none;display:block;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}.set i::after,.rl i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}[aria-checked=true]>i{background:var(--pri)}[aria-checked=true]>i::after{transform:translateX(22px)}
 .card{background:var(--soft);border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:8px}.card>b{font-weight:400;font-size:calc(17px*var(--z,1))}.card .chips button{background:var(--bg)}.tip button{min-height:0;text-decoration:underline;color:var(--ink)}.sr pre{white-space:pre-wrap;margin:6px 0 0;font:inherit;color:var(--mute);font-size:calc(14px*var(--z,1))}.sr .x{justify-self:end;color:var(--red);padding:0 8px}
 .sr{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.sr.off>:not(.chk){opacity:.45}.sr .w{color:var(--red);font-size:calc(14px*var(--z,1))}.sr .chk b{font-weight:400}
@@ -189,17 +193,21 @@ textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12p
 <div id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
 
 <dialog id="ed" aria-labelledby="edT"><form id="edF" autocomplete="off">
-  <div class="top"><h2 id="edT">내역</h2><button type="button" id="toSms">문자로 입력</button></div>
-  <div id="eI" hidden></div>
-  <div class="chips wrap" id="eK" role="group" aria-label="구분"></div>
-  <fieldset id="ofB"><legend>자주 쓰는 내역</legend><div class="chips wrap" id="often"></div></fieldset>
-  <fieldset><legend>큰 카테고리</legend><div class="chips wrap" id="eC"></div></fieldset>
-  <fieldset id="eSB"><legend>세부 카테고리</legend><div class="chips wrap" id="eS"></div></fieldset>
-  <label>목록에 보일 이름<input id="eM" maxlength="60" placeholder="예: 스타벅스"></label>
+  <div class="top"><h2 id="edT" tabindex="-1" autofocus style="outline:0">내역</h2><button type="button" id="toSms">문자로 입력</button></div>
+  <p id="eWn" role="status" hidden></p>
+  <label>내용<input id="eM" maxlength="60" placeholder="예: 스타벅스"></label>
   <div class="two"><label>금액<input id="eA" placeholder="예: 5600"></label><label>날짜<input id="eD" type="date"></label></div>
+  <div class="chips wrap" id="eK" role="group" aria-label="구분"></div>
+  <fieldset><legend>큰 카테고리</legend><div class="chips wrap" id="eC"></div></fieldset>
+  <fieldset id="eSB"><legend>세부 카테고리<span id="eSl" hidden> · 추천</span></legend><div class="chips wrap" id="eS"></div></fieldset>
   <fieldset id="eWB"><legend>지출 방식</legend><div class="chips wrap" id="eW"></div></fieldset>
+  <div id="eRp"><button type="button" class="set" id="eRo" role="switch" aria-checked="false"><span>반복 지출<small id="eRs"></small></span><i></i></button>
+    <div class="chips wrap" id="eRw" role="group" aria-label="고칠 범위" hidden></div>
+    <select id="eRf" aria-label="반복 일정" hidden></select>
+    <p id="eRh" class="tip" style="margin:0" hidden></p></div>
   <label class="chk" id="eRl"><input type="checkbox" id="eR">매달 반복되는 소득으로 바꾸기</label>
   <p id="eH" class="tip" style="margin:0" hidden>매달 반복되는 소득이에요. 여기서 고치거나 지우면 이 달에만 적용돼요. 매달 금액은 소득 탭에서 바꿔요.</p>
+  <details id="eI" hidden><summary>원본 문자·알림 보기</summary><div id="eIb"></div></details>
   <p id="eErr" role="alert" style="color:var(--red)" hidden></p>
   <div class="act"><button type="button" class="del" id="eX">삭제</button><button type="button" class="del" id="eSkip" hidden>기록 안 함</button><button type="button" class="sec" id="eLater" hidden>나중에</button><button type="button" class="sec" id="eN">취소</button><button class="sec" id="eG" value="more">계속 입력</button><button class="pri" id="eOk">저장</button></div>
 </form></dialog>
@@ -239,6 +247,7 @@ textarea{font:inherit;color:inherit;width:100%;min-height:110px;padding:10px 12p
   <div class="act"><button type="button" class="del" id="rX">그만</button><button type="button" class="sec" id="rN">취소</button><button class="pri">저장</button></div>
 </form></dialog>
 
+<script src="brands.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

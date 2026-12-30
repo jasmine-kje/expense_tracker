@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../www/app.js', import.meta.url), 'utf8');
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert(i >= 0 && j > i, a); return html.slice(i, j); };
-const src = cut("const COL=['", 'const won=') + cut('const okDate=', 'function amount(')
+const brands = readFileSync(new URL('../www/brands.js', import.meta.url), 'utf8');
+const src = brands + cut("const COL=['", 'const won=') + cut('const okDate=', 'function amount(')
   + "let cats=DEF,learn={},fc='';const cat=id=>cats.find(c=>c.id===id),subOf=(c,s)=>cat(c)?.subs.find(x=>x.id===s);"
   + cut('function guess(', 'const vis=') + cut('const JUNK=', 'let smR=[]')
-  + ';return{readSms,cat,classify,cardOf,wayFor,shopOf,set:o=>{if(o.AR)AR=o.AR.map(norm);if(o.learn)learn=o.learn;if(o.pay)pay=o.pay}}';
-const { readSms, cat, classify, cardOf, wayFor, shopOf, set } = new Function(src)();
+  + ';return{readSms,cat,classify,cardOf,wayFor,shopOf,learnAll,sub:(c,s)=>subOf(c,s)?.name,set:o=>{if(o.cats)cats=o.cats;if(o.hab)hab={off:[],...o.hab};if(o.AR)AR=o.AR.map(norm);if(o.learn)learn=o.learn;if(o.pay)pay=o.pay}}';
+const { readSms, cat, classify, cardOf, wayFor, shopOf, learnAll, sub, set } = new Function(src)();
 const at = new Date(2026, 11, 28, 15).getTime();
 const cases = [
   ['[Web발신]\n신한카드(1234)승인 홍*동 12,000원(일시불)12/28 14:05 스타벅스강남점 누적340,000원', '2026-12-28', 12000, '스타벅스강남점', '카페'],
@@ -61,4 +62,32 @@ is('x', SAT, '13:00', 'p/p5', { a: 20000 }); is('x', SAT, '13:00', 'l/', { a: 20
 // 지출 방식
 set({ pay: { on: true, cards: { '삼성|1111': 'y' }, list: [{ id: 'x', name: '신한카드' }, { id: 'x2', name: '신한카드 3434' }, { id: 'y', name: '현금' }] } });
 assert.deepEqual([wayFor('신한', '3434'), wayFor('신한', '1'), wayFor('삼성', '1111'), wayFor('현대', '')], ['x2', 'x', 'y', '']);
+// 상호명 데이터: 규칙이 없어도 대분류와 소분류를 추천한다
+set({ AR: [], learn: {}, pay: { on: false, cards: {}, list: [] } });
+for (const [m, want] of [['PC카페 제로', 'p/p3'], ['아이센스리그PC방 역삼점', 'p/p3'], ['스터디카페 온', 'l/l6'], ['이마트24 강남점', 'p/p0'], ['명륜진사갈비 강남점', 'l/l1'], ['현대백화점 스타벅스', 'p/p1'],
+  ['CGV용산아이파크몰', 'p/p3'], ['24시행복동물병원', 'l/l6'], ['온누리약국', 'l/l6'], ['크린토피아', 'l/l2'], ['한국전력공사', 'h/h1'], ['스마트폰수리', '/'], ['KT&G', '/'], ['넷플릭스', 'p/p3'], ['설빙', 'p/p1'], ['올리브영 강남', 'p/p2']]) is(m, MON, '13:00', want);
+assert.equal(shopOf('SKT'), 'tel'); assert.equal(shopOf('CUBE'), '');
+set({ AR: [work, rest] }); is('역전할머니맥주', MON, '20:00', 'l/l1'); is('메가박스', SAT, '13:00', 'l/l4'); is('카카오T', MON, '13:00', 'p/p5'); is('메가커피', MON, '20:00', 'l/l1');
+// 사용자가 만든 카테고리가 있으면 그쪽을 고른다
+const base = [cat('h'), cat('p'), cat('l'), cat('w')];
+set({ AR: [], cats: [...base, { id: 'u1', name: '교통', color: '', inc: false, subs: [{ id: 'u2', name: '택시' }] }] }); is('카카오T', MON, '13:00', 'u1/u2');
+set({ cats: base });
+// 사용 패턴: 상표, 업종, 이름에 든 말로 배우고, 최근 기록을 더 크게 센다
+const now = new Date(2026, 11, 29).getTime(), rec = (m, c, s, d = MON) => ({ m, c, s, d, a: 1, k: 'out' });
+const hab = L => { const x = learnAll(L, now); set({ hab: JSON.parse(JSON.stringify(x)) }); return x; };
+hab([rec('스타벅스 역삼점', 'l', 'l1'), rec('스타벅스 강남점', 'l', 'l1')]); is('스타벅스성수점', MON, '13:00', 'l/l1'); is('이디야', MON, '13:00', 'p/p1');
+hab(['김밥천국', '할매국밥', '참국수', '우리식당'].map(m => rec(m, 'l', 'l1'))); is('엄마손백반', MON, '13:00', 'l/l1');
+hab(['초롱공방', '달빛공방', '나무공방'].map(m => rec(m, 'p', 'p5'))); is('구름공방', MON, '13:00', 'p/p5');
+hab([rec('A집', 'p', 'p0', '2025-12-01'), rec('A집', 'p', 'p0', '2025-12-02'), rec('A집', 'l', 'l1')]); is('A집', MON, '13:00', 'l/l1');
+hab([rec('A집', 'p', 'p0'), rec('A집', 'p', 'p0'), rec('A집', 'l', 'l1', SAT), rec('A집', 'l', 'l1', '2026-12-27')]); is('A집', MON, '13:00', 'p/p0'); is('A집', SAT, '13:00', 'l/l1');
+set({ AR: [work, rest] }); hab(Array.from({ length: 5 }, (_, i) => rec('가게' + 'ㄱㄴㄷㄹㅁ'[i], 'p', 'p0'))); is('처음보는데', MON, '13:00', 'p/p0');
+
+// 반복 지출: 매주, 매달(없는 날은 말일), 매년, 시작과 끝
+const R = new Function(cut("const p2=n=>", 'const won=') + cut('const dayIn=', '\n') + cut('const dayAdd=', 'const repText=') + ';return{repDays,repNext}')();
+assert.deepEqual(R.repDays({ f: 'w', dow: 1, start: '2026-12-14', until: '2026-12-21' }, '2026-12'), ['2026-12-14', '2026-12-21']);
+assert.deepEqual(R.repDays({ f: 'm', day: 31, start: '2026-12-31' }, '2027-02'), ['2027-02-28']);
+assert.deepEqual(R.repDays({ f: 'm', day: 5, start: '2026-12-05' }, '2026-11'), []);
+assert.deepEqual(R.repDays({ f: 'y', mon: 2, day: 29, start: '2028-02-29' }, '2029-02'), ['2029-02-28']);
+assert.equal(R.repNext({ f: 'y', mon: 3, day: 1, start: '2026-03-01' }, '2026-03-01'), '2027-03-01');
+assert.equal(R.repNext({ f: 'm', day: 5, start: '2026-03-05', until: '2026-04-05' }, '2026-04-05'), null);
 console.log('문자 해석, 자동 분류 시험 통과');
